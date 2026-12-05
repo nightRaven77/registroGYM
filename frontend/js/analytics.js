@@ -1,13 +1,16 @@
 // ==========================================================================
-// GymTracker Analytics & Progress Module (Chart.js Integration)
+// KORVUS Analytics & Progress Module (Chart.js + Anatomical SVG Heatmap)
 // ==========================================================================
 
 let overloadChart = null;
 let weeklyVolumeChart = null;
 let muscleDistributionChart = null;
 let analyticsFilterDays = 0; // 0 = All time, 30 = 30 days, 7 = 7 days
+let analyticsVolumeMode = 'weekly'; // 'weekly' (ISO weeks) | 'session'
+let analyticsHeatmapMode = 'volume'; // 'volume' | 'recovery'
 
 function escapeAnalyticsHTML(str) {
+  if (typeof escapeHTML === 'function') return escapeHTML(str);
   if (str === null || str === undefined) return '';
   return String(str)
     .replace(/&/g, '&amp;')
@@ -17,12 +20,42 @@ function escapeAnalyticsHTML(str) {
     .replace(/'/g, '&#39;');
 }
 
-// Formula for Estimated 1RM (Epley Formula): 1RM = Weight * (1 + Reps / 30)
+function getAnalyticsCatSlug(cat) {
+  if (typeof slugifyCategory === 'function') return slugifyCategory(cat);
+  return String(cat || 'pierna')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+// Estimated 1RM (Epley Formula): 1RM = Weight * (1 + Reps / 30)
 function calculate1RM(weight, reps) {
   if (!weight || weight <= 0) return 0;
   if (!reps || reps <= 0) return weight;
   if (reps === 1) return weight;
   return Math.round(weight * (1 + reps / 30));
+}
+
+function getRecordTimestampMs(record) {
+  if (record.completedAtIso) {
+    const ts = new Date(record.completedAtIso).getTime();
+    if (!isNaN(ts)) return ts;
+  }
+  if (record.id && String(record.id).startsWith('work_')) {
+    const idTs = parseInt(String(record.id).replace('work_', ''), 10);
+    if (!isNaN(idTs) && idTs > 1600000000000) return idTs;
+  }
+  return null;
+}
+
+function getISOWeekKey(dateObj) {
+  const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return `${d.getUTCFullYear()}-S${String(weekNo).padStart(2, '0')}`;
 }
 
 function getFilteredWorkoutHistory() {
@@ -34,16 +67,8 @@ function getFilteredWorkoutHistory() {
   }
   const cutoffMs = Date.now() - (analyticsFilterDays * 24 * 60 * 60 * 1000);
   return history.filter((record, index) => {
-    if (record.completedAtIso) {
-      const ts = new Date(record.completedAtIso).getTime();
-      if (!isNaN(ts)) return ts >= cutoffMs;
-    }
-    if (record.id && String(record.id).startsWith('work_')) {
-      const idTs = parseInt(String(record.id).replace('work_', ''), 10);
-      if (!isNaN(idTs) && idTs > 1600000000000) {
-        return idTs >= cutoffMs;
-      }
-    }
+    const ts = getRecordTimestampMs(record);
+    if (ts !== null) return ts >= cutoffMs;
     return index < analyticsFilterDays;
   });
 }
@@ -63,6 +88,32 @@ function initAnalytics() {
       };
     });
 
+    const volumeModeBtns = document.querySelectorAll('#volumeModeToggle .btn-unit-toggle');
+    volumeModeBtns.forEach(btn => {
+      btn.onclick = () => {
+        volumeModeBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        analyticsVolumeMode = btn.getAttribute('data-vol-mode') || 'weekly';
+        renderWeeklyVolumeChart();
+      };
+    });
+
+    const heatmapModeBtns = document.querySelectorAll('#heatmapModeToggle .btn-unit-toggle');
+    heatmapModeBtns.forEach(btn => {
+      btn.onclick = () => {
+        heatmapModeBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        analyticsHeatmapMode = btn.getAttribute('data-heatmap-mode') || 'volume';
+        const titleEl = document.getElementById('muscleHeatmapTitle');
+        if (titleEl) {
+          titleEl.textContent = analyticsHeatmapMode === 'recovery'
+            ? 'Recuperación Muscular (72h)'
+            : 'Mapa Anatómico de Carga';
+        }
+        renderMuscleHeatmap();
+      };
+    });
+
     const previousVal = analyticsExSelect.value;
     analyticsExSelect.innerHTML = '';
 
@@ -75,7 +126,6 @@ function initAnalytics() {
       });
     }
 
-    // Add exercises with history first
     loggedExNames.forEach(name => {
       const option = document.createElement('option');
       option.value = name;
@@ -83,7 +133,6 @@ function initAnalytics() {
       analyticsExSelect.appendChild(option);
     });
 
-    // Add catalog exercises
     DEFAULT_EXERCISES_CATALOG.forEach(ex => {
       if (!loggedExNames.has(ex.name)) {
         const option = document.createElement('option');
@@ -156,7 +205,7 @@ function renderPRsSummary() {
             prsMap[ex.name] = { maxWeight: 0, max1RM: 0, category: ex.category };
           }
           (ex.sets || []).forEach(set => {
-            if (set.setType === 'W') return; // Warm-up sets excluded from effective PRs
+            if (set.setType === 'W') return;
             const wKg = set.weightKg !== undefined ? set.weightKg : set.weight;
             if (wKg > prsMap[ex.name].maxWeight) {
               prsMap[ex.name].maxWeight = wKg;
@@ -188,10 +237,10 @@ function renderPRsSummary() {
     const safeName = escapeAnalyticsHTML(pr.name);
     card.innerHTML = `
       <div style="font-size: 11px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${safeName}">${safeName}</div>
-      <div style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: var(--accent-cyan); margin: 2px 0;">
-        ${pr.maxWeight} <span style="font-size: 12px; font-weight: 600; color: #fff;">kg</span>
+      <div class="mono-num" style="font-size: 20px; font-weight: 800; color: var(--accent-cyan); margin: 2px 0;">
+        ${pr.maxWeight} <span style="font-size: 12px; font-weight: 600; color: var(--nr-on-dark);">kg</span>
       </div>
-      <div style="font-size: 10px; color: var(--accent-green);">1RM Est: ${pr.max1RM} kg</div>
+      <div class="mono-num" style="font-size: 10px; color: var(--accent-green);">1RM Est: ${pr.max1RM} kg</div>
     `;
     prsContainer.appendChild(card);
   });
@@ -239,7 +288,7 @@ function renderOverloadChart(exerciseName) {
   }
 
   if (typeof Chart === 'undefined') {
-    canvas.parentElement.innerHTML = '<div style="color: var(--text-muted); font-size: 12px; text-align: center; padding: 20px;">Chart.js cargando o no disponible sin conexión.</div>';
+    canvas.parentElement.innerHTML = '<div style="color: var(--text-muted); font-size: 12px; text-align: center; padding: 20px;">Chart.js no disponible sin conexión.</div>';
     return;
   }
 
@@ -254,8 +303,8 @@ function renderOverloadChart(exerciseName) {
         {
           label: 'Peso Máximo (kg)',
           data: maxWeights.length > 0 ? maxWeights : [0, 0, 0],
-          borderColor: '#00f2fe',
-          backgroundColor: 'rgba(0, 242, 254, 0.1)',
+          borderColor: '#38BDF8',
+          backgroundColor: 'rgba(56, 189, 248, 0.12)',
           fill: true,
           tension: 0.3,
           pointRadius: 5
@@ -274,17 +323,17 @@ function renderOverloadChart(exerciseName) {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { labels: { color: '#f0f4f8', font: { family: 'Plus Jakarta Sans', size: 11 } } }
+        legend: { labels: { color: '#F8FAFC', font: { family: 'Inter', size: 11 } } }
       },
       scales: {
-        x: { ticks: { color: '#8e9bb0' }, grid: { color: 'rgba(255, 255, 255, 0.05)' } },
-        y: { ticks: { color: '#8e9bb0' }, grid: { color: 'rgba(255, 255, 255, 0.05)' }, beginAtZero: true }
+        x: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255, 255, 255, 0.05)' } },
+        y: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255, 255, 255, 0.05)' }, beginAtZero: true }
       }
     }
   });
 }
 
-// 3. Weekly Volume Chart (Total kg per session/week)
+// 3. Weekly Volume Chart (ISO Weekly Aggregation or Last 7 Sessions)
 function renderWeeklyVolumeChart() {
   const canvas = document.getElementById('weeklyVolumeCanvas');
   if (!canvas || typeof Chart === 'undefined') return;
@@ -293,7 +342,19 @@ function renderWeeklyVolumeChart() {
   const volumes = [];
   const filteredHistory = getFilteredWorkoutHistory();
 
-  if (filteredHistory.length > 0) {
+  if (analyticsVolumeMode === 'weekly' && filteredHistory.length > 0) {
+    const weekMap = new Map();
+    [...filteredHistory].reverse().forEach(record => {
+      const ts = getRecordTimestampMs(record);
+      const key = ts ? getISOWeekKey(new Date(ts)) : (record.dateFormatted || 'Semana');
+      weekMap.set(key, (weekMap.get(key) || 0) + (record.totalVolumeKg || 0));
+    });
+    const recentWeeks = Array.from(weekMap.entries()).slice(-8);
+    recentWeeks.forEach(([weekLabel, vol]) => {
+      labels.push(weekLabel);
+      volumes.push(Math.round(vol));
+    });
+  } else if (filteredHistory.length > 0) {
     [...filteredHistory].slice(0, 7).reverse().forEach(record => {
       labels.push(record.dateFormatted);
       volumes.push(record.totalVolumeKg || 0);
@@ -302,16 +363,17 @@ function renderWeeklyVolumeChart() {
 
   if (weeklyVolumeChart) weeklyVolumeChart.destroy();
 
+  const datasetLabel = analyticsVolumeMode === 'weekly' ? 'Volumen Semanal ISO (kg)' : 'Volumen por Sesión (kg)';
   const ctx = canvas.getContext('2d');
   weeklyVolumeChart = new Chart(ctx, {
     type: 'bar',
     data: {
-      labels: labels.length > 0 ? labels : ['Sesión 1', 'Sesión 2', 'Sesión 3'],
+      labels: labels.length > 0 ? labels : ['S1', 'S2', 'S3'],
       datasets: [{
-        label: 'Volumen Total (kg)',
+        label: datasetLabel,
         data: volumes.length > 0 ? volumes : [0, 0, 0],
-        backgroundColor: 'rgba(79, 172, 254, 0.6)',
-        borderColor: '#4facfe',
+        backgroundColor: 'rgba(37, 99, 235, 0.65)',
+        borderColor: '#38BDF8',
         borderWidth: 1,
         borderRadius: 6
       }]
@@ -320,11 +382,11 @@ function renderWeeklyVolumeChart() {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { labels: { color: '#f0f4f8', font: { family: 'Plus Jakarta Sans', size: 11 } } }
+        legend: { labels: { color: '#F8FAFC', font: { family: 'Inter', size: 11 } } }
       },
       scales: {
-        x: { ticks: { color: '#8e9bb0' }, grid: { display: false } },
-        y: { ticks: { color: '#8e9bb0' }, grid: { color: 'rgba(255, 255, 255, 0.05)' }, beginAtZero: true }
+        x: { ticks: { color: '#94A3B8' }, grid: { display: false } },
+        y: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(255, 255, 255, 0.05)' }, beginAtZero: true }
       }
     }
   });
@@ -363,26 +425,129 @@ function renderMuscleDistributionChart() {
       datasets: [{
         data: Object.values(muscleCounts),
         backgroundColor: [
-          '#ff5252', '#4facfe', '#00e676', '#ff9100', '#e040fb', '#00e5ff', '#ffeb3b'
+          '#E63946', '#2563EB', '#00e676', '#ff9100', '#38BDF8', '#a855f7', '#eab308'
         ],
         borderWidth: 2,
-        borderColor: '#131b2e'
+        borderColor: '#111827'
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { position: 'bottom', labels: { color: '#f0f4f8', font: { family: 'Plus Jakarta Sans', size: 10 } } }
+        legend: { position: 'bottom', labels: { color: '#F8FAFC', font: { family: 'Inter', size: 10 } } }
       }
     }
   });
 }
 
-// 5. Interactive Anatomical SVG Muscle Heatmap (Front & Back Silhouette)
+function computeMuscleRecovery72h(history) {
+  const categories = ['Pierna', 'Pectoral', 'Espalda', 'Hombro', 'Bíceps', 'Tríceps', 'Abdomen'];
+  const state = {};
+  categories.forEach(cat => {
+    state[cat] = { fatigue: 0, sets72h: 0, lastHoursAgo: null };
+  });
+
+  const nowMs = Date.now();
+  const windowHours = 72;
+  const windowMs = windowHours * 3600 * 1000;
+
+  (history || []).forEach(record => {
+    const ts = getRecordTimestampMs(record);
+    if (ts === null) return;
+    const ageMs = nowMs - ts;
+    if (ageMs < 0 || ageMs > windowMs) return;
+
+    const hoursAgo = ageMs / 3600000;
+    const sessionCatSets = {};
+    if (Array.isArray(record.detailedExercises) && record.detailedExercises.length > 0) {
+      record.detailedExercises.forEach(ex => {
+        if (!state[ex.category]) return;
+        const eff = (ex.sets || []).filter(s => s.setType !== 'W').length;
+        if (eff > 0) {
+          sessionCatSets[ex.category] = (sessionCatSets[ex.category] || 0) + eff;
+        }
+      });
+    } else if (Array.isArray(record.exercisesSummary)) {
+      record.exercisesSummary.forEach(ex => {
+        if (!state[ex.category]) return;
+        const eff = Number(ex.completedSets) || 0;
+        if (eff > 0) {
+          sessionCatSets[ex.category] = (sessionCatSets[ex.category] || 0) + eff;
+        }
+      });
+    }
+
+    Object.keys(sessionCatSets).forEach(cat => {
+      const effSets = sessionCatSets[cat];
+      state[cat].sets72h += effSets;
+      state[cat].fatigue += Math.min(1, effSets / 8) * Math.max(0, 1 - (hoursAgo / windowHours));
+      if (state[cat].lastHoursAgo === null || hoursAgo < state[cat].lastHoursAgo) {
+        state[cat].lastHoursAgo = hoursAgo;
+      }
+    });
+  });
+
+  const result = {};
+  categories.forEach(cat => {
+    const pct = Math.max(0, Math.min(100, Math.round((1 - Math.min(1, state[cat].fatigue)) * 100)));
+    result[cat] = {
+      recoveryPct: pct,
+      sets72h: state[cat].sets72h,
+      lastHoursAgo: state[cat].lastHoursAgo
+    };
+  });
+  return result;
+}
+
+// 5. Interactive Anatomical SVG Muscle Heatmap (openGym-inspired via muscle_map.js)
 function renderMuscleHeatmap() {
   const container = document.getElementById('muscleHeatmapContainer');
   if (!container) return;
+
+  const titleEl = document.getElementById('muscleHeatmapTitle');
+  if (titleEl) {
+    titleEl.textContent = analyticsHeatmapMode === 'recovery'
+      ? 'Recuperación Muscular (72h)'
+      : 'Mapa Anatómico de Carga';
+  }
+
+  if (analyticsHeatmapMode === 'recovery') {
+    const recoveryMap = computeMuscleRecovery72h(appState.workoutHistory || []);
+    const bodySvgMarkup = (typeof renderAnatomicalRecoverySVG === 'function')
+      ? renderAnatomicalRecoverySVG(recoveryMap)
+      : '';
+
+    const getRecoveryColor = (pct) => {
+      if (pct >= 95) return '#10B981';
+      if (pct >= 65) return '#38BDF8';
+      if (pct >= 35) return '#F59E0B';
+      return '#E63946';
+    };
+
+    const badgesHtml = Object.keys(recoveryMap).map(cat => {
+      const info = recoveryMap[cat];
+      const color = getRecoveryColor(info.recoveryPct);
+      const timeTag = (info.lastHoursAgo !== null)
+        ? `hace ${Math.max(1, Math.round(info.lastHoursAgo))}h`
+        : 'Listo';
+      return `<span class="badge badge-${escapeAnalyticsHTML(getAnalyticsCatSlug(cat))}" style="font-size: 10px; border-color: ${color};">
+        ${escapeAnalyticsHTML(cat)}: <strong class="mono-num" style="color: ${color};">${info.recoveryPct}%</strong> <span style="opacity:0.78;">(${timeTag})</span>
+      </span>`;
+    }).join('');
+
+    const readyGroups = Object.keys(recoveryMap).filter(cat => recoveryMap[cat].recoveryPct >= 85);
+    const readyText = readyGroups.length > 0
+      ? `Grupos frescos hoy (&ge;85%): <strong>${escapeAnalyticsHTML(readyGroups.join(', '))}</strong>`
+      : 'Alta carga reciente en todos los grupos; prioriza técnica o recuperación activa.';
+
+    container.innerHTML = `
+      ${bodySvgMarkup}
+      <div class="heatmap-muscle-badges">${badgesHtml}</div>
+      <div class="recovery-ready-strip">${readyText}</div>
+    `;
+    return;
+  }
 
   const muscleCounts = {
     'Pierna': 0, 'Pectoral': 0, 'Espalda': 0, 'Hombro': 0, 'Bíceps': 0, 'Tríceps': 0, 'Abdomen': 0
@@ -400,153 +565,20 @@ function renderMuscleHeatmap() {
     }
   });
 
-  const maxSets = Math.max(1, ...Object.values(muscleCounts));
-
-  const getHeatStyle = (cat) => {
-    const sets = muscleCounts[cat] || 0;
-    if (sets === 0) {
-      return {
-        fill: 'rgba(255, 255, 255, 0.08)',
-        stroke: 'rgba(255, 255, 255, 0.22)',
-        glow: 'none'
-      };
-    }
-    const ratio = Math.min(1, sets / Math.max(8, maxSets));
-    if (ratio >= 0.65) {
-      return {
-        fill: 'rgba(0, 230, 118, 0.75)',
-        stroke: '#00e676',
-        glow: 'drop-shadow(0 0 8px rgba(0, 230, 118, 0.65))'
-      };
-    }
-    if (ratio >= 0.3) {
-      return {
-        fill: 'rgba(0, 242, 254, 0.65)',
-        stroke: '#00f2fe',
-        glow: 'drop-shadow(0 0 6px rgba(0, 242, 254, 0.55))'
-      };
-    }
-    return {
-      fill: 'rgba(79, 172, 254, 0.45)',
-      stroke: '#4facfe',
-      glow: 'none'
-    };
-  };
-
-  const pec = getHeatStyle('Pectoral');
-  const sho = getHeatStyle('Hombro');
-  const bic = getHeatStyle('Bíceps');
-  const abd = getHeatStyle('Abdomen');
-  const leg = getHeatStyle('Pierna');
-  const esp = getHeatStyle('Espalda');
-  const tri = getHeatStyle('Tríceps');
+  const bodySvgMarkup = (typeof renderAnatomicalHeatmapSVG === 'function')
+    ? renderAnatomicalHeatmapSVG(muscleCounts)
+    : '';
 
   const badgesHtml = Object.keys(muscleCounts).map(cat => {
     const count = muscleCounts[cat];
     const activeColor = count > 0 ? 'var(--accent-cyan)' : 'var(--text-muted)';
-    return `<span class="badge badge-${escapeAnalyticsHTML(cat.toLowerCase())}" style="font-size: 10px; opacity: ${count > 0 ? '1' : '0.55'};">
-      ${escapeAnalyticsHTML(cat)}: <strong style="color: ${activeColor};">${count} series</strong>
+    return `<span class="badge badge-${escapeAnalyticsHTML(getAnalyticsCatSlug(cat))}" style="font-size: 10px; opacity: ${count > 0 ? '1' : '0.55'};">
+      ${escapeAnalyticsHTML(cat)}: <strong class="mono-num" style="color: ${activeColor};">${count} series</strong>
     </span>`;
   }).join('');
 
   container.innerHTML = `
-    <div class="muscle-heatmap-wrapper">
-      <!-- ANTERIOR (FRONT) -->
-      <div style="text-align: center; width: 100%;">
-        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase;">Vista Frontal</div>
-        <svg class="body-svg-figure" viewBox="0 0 120 220" role="img" aria-label="Mapa muscular frontal">
-          <!-- Head & Neck -->
-          <circle cx="60" cy="20" r="12" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
-          <rect x="55" y="32" width="10" height="7" rx="2" fill="rgba(255,255,255,0.12)"/>
-
-          <!-- Hombro (Deltoids Front) -->
-          <g class="muscle-zone" data-muscle="Hombro" style="filter: ${sho.glow};">
-            <title>Hombro: ${muscleCounts['Hombro']} series efectivas</title>
-            <ellipse cx="34" cy="48" rx="9" ry="11" fill="${sho.fill}" stroke="${sho.stroke}" stroke-width="1.5"/>
-            <ellipse cx="86" cy="48" rx="9" ry="11" fill="${sho.fill}" stroke="${sho.stroke}" stroke-width="1.5"/>
-          </g>
-
-          <!-- Pectoral (Chest) -->
-          <g class="muscle-zone" data-muscle="Pectoral" style="filter: ${pec.glow};">
-            <title>Pectoral: ${muscleCounts['Pectoral']} series efectivas</title>
-            <path d="M42 41 Q60 44 60 58 Q45 60 41 50 Z" fill="${pec.fill}" stroke="${pec.stroke}" stroke-width="1.5"/>
-            <path d="M78 41 Q60 44 60 58 Q75 60 79 50 Z" fill="${pec.fill}" stroke="${pec.stroke}" stroke-width="1.5"/>
-          </g>
-
-          <!-- Bíceps (Arms Front) -->
-          <g class="muscle-zone" data-muscle="Bíceps" style="filter: ${bic.glow};">
-            <title>Bíceps: ${muscleCounts['Bíceps']} series efectivas</title>
-            <rect x="24" y="60" width="11" height="26" rx="5" fill="${bic.fill}" stroke="${bic.stroke}" stroke-width="1.5"/>
-            <rect x="85" y="60" width="11" height="26" rx="5" fill="${bic.fill}" stroke="${bic.stroke}" stroke-width="1.5"/>
-          </g>
-          <!-- Forearms -->
-          <rect x="21" y="88" width="9" height="24" rx="4" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)"/>
-          <rect x="90" y="88" width="9" height="24" rx="4" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)"/>
-
-          <!-- Abdomen (Core / Abs) -->
-          <g class="muscle-zone" data-muscle="Abdomen" style="filter: ${abd.glow};">
-            <title>Abdomen: ${muscleCounts['Abdomen']} series efectivas</title>
-            <rect x="46" y="61" width="28" height="42" rx="6" fill="${abd.fill}" stroke="${abd.stroke}" stroke-width="1.5"/>
-            <line x1="60" y1="63" x2="60" y2="101" stroke="rgba(9,13,22,0.5)" stroke-width="1.2"/>
-            <line x1="48" y1="74" x2="72" y2="74" stroke="rgba(9,13,22,0.5)" stroke-width="1.2"/>
-            <line x1="48" y1="87" x2="72" y2="87" stroke="rgba(9,13,22,0.5)" stroke-width="1.2"/>
-          </g>
-
-          <!-- Pierna (Quads & Calves Front) -->
-          <g class="muscle-zone" data-muscle="Pierna" style="filter: ${leg.glow};">
-            <title>Pierna: ${muscleCounts['Pierna']} series efectivas</title>
-            <rect x="42" y="107" width="15" height="52" rx="7" fill="${leg.fill}" stroke="${leg.stroke}" stroke-width="1.5"/>
-            <rect x="63" y="107" width="15" height="52" rx="7" fill="${leg.fill}" stroke="${leg.stroke}" stroke-width="1.5"/>
-            <rect x="44" y="163" width="12" height="42" rx="5" fill="${leg.fill}" stroke="${leg.stroke}" stroke-width="1.3"/>
-            <rect x="64" y="163" width="12" height="42" rx="5" fill="${leg.fill}" stroke="${leg.stroke}" stroke-width="1.3"/>
-          </g>
-        </svg>
-      </div>
-
-      <!-- POSTERIOR (BACK) -->
-      <div style="text-align: center; width: 100%;">
-        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase;">Vista Posterior</div>
-        <svg class="body-svg-figure" viewBox="0 0 120 220" role="img" aria-label="Mapa muscular posterior">
-          <!-- Head & Neck -->
-          <circle cx="60" cy="20" r="12" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
-          <rect x="55" y="32" width="10" height="7" rx="2" fill="rgba(255,255,255,0.12)"/>
-
-          <!-- Hombro Posterior -->
-          <g class="muscle-zone" data-muscle="Hombro" style="filter: ${sho.glow};">
-            <title>Hombro: ${muscleCounts['Hombro']} series efectivas</title>
-            <ellipse cx="34" cy="48" rx="9" ry="11" fill="${sho.fill}" stroke="${sho.stroke}" stroke-width="1.5"/>
-            <ellipse cx="86" cy="48" rx="9" ry="11" fill="${sho.fill}" stroke="${sho.stroke}" stroke-width="1.5"/>
-          </g>
-
-          <!-- Espalda (Lats, Traps & Lower Back) -->
-          <g class="muscle-zone" data-muscle="Espalda" style="filter: ${esp.glow};">
-            <title>Espalda: ${muscleCounts['Espalda']} series efectivas</title>
-            <polygon points="41,41 79,41 73,101 47,101" fill="${esp.fill}" stroke="${esp.stroke}" stroke-width="1.5" stroke-linejoin="round"/>
-            <line x1="60" y1="42" x2="60" y2="100" stroke="rgba(9,13,22,0.5)" stroke-width="1.4"/>
-          </g>
-
-          <!-- Tríceps (Arms Back) -->
-          <g class="muscle-zone" data-muscle="Tríceps" style="filter: ${tri.glow};">
-            <title>Tríceps: ${muscleCounts['Tríceps']} series efectivas</title>
-            <rect x="24" y="60" width="11" height="26" rx="5" fill="${tri.fill}" stroke="${tri.stroke}" stroke-width="1.5"/>
-            <rect x="85" y="60" width="11" height="26" rx="5" fill="${tri.fill}" stroke="${tri.stroke}" stroke-width="1.5"/>
-          </g>
-          <!-- Forearms -->
-          <rect x="21" y="88" width="9" height="24" rx="4" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)"/>
-          <rect x="90" y="88" width="9" height="24" rx="4" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)"/>
-
-          <!-- Pierna Posterior (Glutes, Hamstrings & Calves) -->
-          <g class="muscle-zone" data-muscle="Pierna" style="filter: ${leg.glow};">
-            <title>Pierna: ${muscleCounts['Pierna']} series efectivas</title>
-            <rect x="42" y="105" width="16" height="54" rx="7" fill="${leg.fill}" stroke="${leg.stroke}" stroke-width="1.5"/>
-            <rect x="62" y="105" width="16" height="54" rx="7" fill="${leg.fill}" stroke="${leg.stroke}" stroke-width="1.5"/>
-            <rect x="44" y="163" width="12" height="42" rx="5" fill="${leg.fill}" stroke="${leg.stroke}" stroke-width="1.3"/>
-            <rect x="64" y="163" width="12" height="42" rx="5" fill="${leg.fill}" stroke="${leg.stroke}" stroke-width="1.3"/>
-          </g>
-        </svg>
-      </div>
-    </div>
+    ${bodySvgMarkup}
     <div class="heatmap-muscle-badges">${badgesHtml}</div>
   `;
 }
-

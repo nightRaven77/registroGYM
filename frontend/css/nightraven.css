@@ -1,0 +1,18 @@
+/* NightRaven normative tokens v1.0. Fonts must be provisioned by the host. */
+:root {
+  --nr-obsidian: #111827;
+  --nr-azure: #2563EB;
+  --nr-crimson: #B91C1C;
+  --nr-paper: #FFFFFF;
+  --nr-on-dark: #F8FAFC;
+  --nr-font-sans: Inter, Arial, sans-serif;
+  --nr-font-mono: "JetBrains Mono", Consolas, monospace;
+  --nr-text: var(--nr-obsidian);
+  --nr-background: var(--nr-paper);
+  --nr-link: var(--nr-azure);
+}
+[data-nr-theme="dark"] {
+  --nr-text: var(--nr-on-dark);
+  --nr-background: var(--nr-obsidian);
+  --nr-link: var(--nr-on-dark); /* Underline links. Azure is a decorative accent here. */
+}

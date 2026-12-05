@@ -11,12 +11,16 @@ from backend.schemas import (
     UserRegisterSchema,
     UserLoginSchema,
     UserProfileUpdateSchema,
+    PasswordChangeSchema,
+    AccountDeleteSchema,
     SyncPayload,
+    WorkoutLogUpdateSchema,
     ExerciseCreateSchema,
     PushSubscriptionSchema,
     RestPushScheduleSchema,
 )
-from backend.auth import get_current_user, verify_profile_access
+from backend.auth import get_current_user, require_authenticated_user, verify_profile_access
+from backend.rate_limit import enforce_login_rate_limit, enforce_register_rate_limit
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -26,7 +30,7 @@ get_db = None
 
 try:
     from backend.database import engine, Base, SessionLocal, get_db as _get_db
-    from backend.models import UserModel
+    from backend.models import UserModel, PushSubscriptionModel
     Base.metadata.create_all(bind=engine)
     HAS_SUPABASE = True
     get_db = _get_db
@@ -85,8 +89,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="My Gym Tracker App API",
-    version="2.1.0",
+    title="KORVUS API — by NightRaven",
+    version="3.3.0",
     lifespan=lifespan,
 )
 
@@ -118,6 +122,44 @@ def update_user_profile(
     )
 
 
+@app.put("/api/user/password/{user_id}", dependencies=[Depends(enforce_login_rate_limit)])
+def change_user_password(
+    user_id: str,
+    payload: PasswordChangeSchema,
+    db: Any = Depends(get_db),
+    current_user: Optional[Dict[str, Any]] = Depends(get_current_user),
+):
+    verify_profile_access(user_id, current_user)
+    return StorageRepository.change_user_password(
+        user_id,
+        current_password=payload.currentPassword,
+        new_password=payload.newPassword,
+        db=db,
+        has_supabase=HAS_SUPABASE,
+    )
+
+
+@app.delete("/api/user/account/{user_id}", dependencies=[Depends(enforce_login_rate_limit)])
+def delete_user_account(
+    user_id: str,
+    payload: AccountDeleteSchema,
+    db: Any = Depends(get_db),
+    current_user: Optional[Dict[str, Any]] = Depends(get_current_user),
+):
+    verify_profile_access(user_id, current_user)
+    result = StorageRepository.delete_user_account(
+        user_id,
+        current_password=payload.currentPassword,
+        db=db,
+        has_supabase=HAS_SUPABASE,
+    )
+    existing_task = SCHEDULED_REST_TASKS.pop(user_id, None)
+    if existing_task and not existing_task.done():
+        existing_task.cancel()
+    PUSH_SUBSCRIPTIONS.pop(user_id, None)
+    return result
+
+
 @app.delete("/api/history/{profile_id}/{log_id}")
 def delete_workout_history_log(
     profile_id: str,
@@ -133,12 +175,14 @@ def delete_workout_history_log(
 def update_workout_history_log(
     profile_id: str,
     log_id: str,
-    payload: Dict[str, Any],
+    payload: WorkoutLogUpdateSchema,
     db: Any = Depends(get_db),
     current_user: Optional[Dict[str, Any]] = Depends(get_current_user),
 ):
     verify_profile_access(profile_id, current_user)
-    return StorageRepository.update_workout_log(profile_id, log_id, payload, db=db, has_supabase=HAS_SUPABASE)
+    return StorageRepository.update_workout_log(
+        profile_id, log_id, payload.model_dump(), db=db, has_supabase=HAS_SUPABASE
+    )
 
 
 # --- Exercise Catalog Endpoints ---
@@ -150,14 +194,18 @@ def get_exercise_catalog(db: Any = Depends(get_db)):
 
 
 @app.post("/api/exercises")
-def create_or_update_exercise(payload: ExerciseCreateSchema, db: Any = Depends(get_db)):
+def create_or_update_exercise(
+    payload: ExerciseCreateSchema,
+    db: Any = Depends(get_db),
+    current_user: Dict[str, Any] = Depends(require_authenticated_user),
+):
     return StorageRepository.save_exercise(payload.model_dump(), db=db, has_supabase=HAS_SUPABASE)
 
 
 # --- Auth Endpoints ---
 
 
-@app.post("/api/auth/register")
+@app.post("/api/auth/register", dependencies=[Depends(enforce_register_rate_limit)])
 def register_user(payload: UserRegisterSchema, db: Any = Depends(get_db)):
     return StorageRepository.register_user(
         email=payload.email,
@@ -169,7 +217,7 @@ def register_user(payload: UserRegisterSchema, db: Any = Depends(get_db)):
     )
 
 
-@app.post("/api/auth/login")
+@app.post("/api/auth/login", dependencies=[Depends(enforce_login_rate_limit)])
 def login_user(payload: UserLoginSchema, db: Any = Depends(get_db)):
     return StorageRepository.authenticate_user(
         email=payload.email,
@@ -192,7 +240,7 @@ def ping_keepalive(db: Any = Depends(get_db)):
 def health_check(check_db: bool = False, db: Any = Depends(get_db)):
     health_info = {
         "status": "online",
-        "app": "My Gym Tracker App API v2.1",
+        "app": "KORVUS API v3.3 (by NightRaven)",
         "primary_database": "Supabase PostgreSQL"
         if (HAS_SUPABASE and os.environ.get("DATABASE_URL"))
         else "SQLite Local Fallback",
@@ -247,10 +295,13 @@ def get_vapid_public_key():
 def subscribe_push_notifications(
     profile_id: str,
     payload: PushSubscriptionSchema,
+    db: Any = Depends(get_db),
     current_user: Optional[Dict[str, Any]] = Depends(get_current_user),
 ):
     verify_profile_access(profile_id, current_user)
-    PUSH_SUBSCRIPTIONS[profile_id] = payload.model_dump()
+    sub_dict = payload.model_dump()
+    PUSH_SUBSCRIPTIONS[profile_id] = sub_dict
+    StorageRepository.save_push_subscription(profile_id, sub_dict, db=db, has_supabase=HAS_SUPABASE)
     return {"status": "subscribed", "profile_id": profile_id}
 
 
@@ -258,25 +309,36 @@ async def _deliver_rest_webpush(profile_id: str, seconds: int, exercise_name: Op
     try:
         await asyncio.sleep(seconds)
         sub = PUSH_SUBSCRIPTIONS.get(profile_id)
+        if sub is None:
+            db_session = None
+            try:
+                if HAS_SUPABASE:
+                    from backend.database import SessionLocal
+                    db_session = SessionLocal()
+                sub = StorageRepository.get_push_subscription(profile_id, db=db_session, has_supabase=HAS_SUPABASE)
+            finally:
+                if db_session is not None:
+                    db_session.close()
+
         vapid_private = os.environ.get("VAPID_PRIVATE_KEY")
-        vapid_email = os.environ.get("VAPID_CLAIMS_EMAIL", "mailto:admin@gymtracker.local")
+        vapid_email = os.environ.get("VAPID_CLAIMS_EMAIL", "mailto:admin@korvus.local")
         if sub and vapid_private:
             try:
                 import json
                 from pywebpush import webpush  # type: ignore
 
                 body_msg = (
-                    f"Tu descanso para {exercise_name} ha terminado. ¡A darle con todo a la siguiente serie!"
+                    f"Tu descanso para {exercise_name} ha terminado. ¡Siguiente serie en KORVUS!"
                     if exercise_name
-                    else "Tu tiempo de descanso ha terminado. ¡Es hora de la siguiente serie!"
+                    else "Tu tiempo de descanso ha terminado. ¡Siguiente serie en KORVUS!"
                 )
                 webpush(
                     subscription_info=sub,
                     data=json.dumps(
                         {
-                            "title": "⏱️ ¡Tiempo de descanso terminado! 💪",
+                            "title": "KORVUS — Descanso terminado",
                             "body": body_msg,
-                            "tag": "gymtracker-rest-timer",
+                            "tag": "korvus-rest-timer",
                             "url": "/",
                         }
                     ),

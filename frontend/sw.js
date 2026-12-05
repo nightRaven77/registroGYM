@@ -1,19 +1,31 @@
-const CACHE_NAME = 'gymtracker-v12';
+const CACHE_NAME = 'korvus-v18';
 const ASSETS = [
   './',
   './index.html',
+  './css/nightraven.css',
   './css/styles.css',
+  './js/icons.js',
+  './js/muscle_map.js',
   './js/exercises_data.js',
-  './js/app.js',
+  './js/storage.js',
   './js/analytics.js',
+  './js/share_card.js',
+  './js/workout.js',
+  './js/routines.js',
+  './js/history.js',
+  './js/guide.js',
+  './js/app.js',
   './manifest.json',
-  './assets/icon.jpg',
+  './assets/korvus-mark.svg',
+  './assets/favicon.svg',
+  './assets/brand/nightraven-mark.svg',
+  './assets/brand/logo.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/apple-touch-icon.png',
   './assets/apple-touch-icon-precomposed.png',
   './assets/favicon.ico',
-  'https://cdn.jsdelivr.net/npm/chart.js'
+  'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js'
 ];
 
 let swRestTimerId = null;
@@ -51,7 +63,8 @@ self.addEventListener('fetch', (event) => {
     event.request.url.includes('cdn.jsdelivr.net') ||
     event.request.url.includes('fonts.googleapis.com') ||
     event.request.url.includes('fonts.gstatic.com') ||
-    event.request.url.includes('/assets/exercises/');
+    event.request.url.includes('/assets/exercises/') ||
+    event.request.url.includes('/assets/exercises_manifest.json');
 
   if (isStaticAssetOrCDN) {
     event.respondWith(
@@ -99,18 +112,18 @@ self.addEventListener('fetch', (event) => {
 
 // Helper to display the Rest Timer Push Notification
 function showRestFinishedNotification(customTitle, customBody) {
-  const title = customTitle || '⏱️ ¡Tiempo de descanso terminado!';
+  const title = customTitle || 'KORVUS — Descanso terminado';
   const options = {
-    body: customBody || 'Es hora de tu siguiente serie. ¡A darle con todo! 💪',
+    body: customBody || 'Es hora de tu siguiente serie en KORVUS.',
     icon: './assets/icon-192.png',
     badge: './assets/icon-192.png',
-    tag: 'gymtracker-rest-timer',
+    tag: 'korvus-rest-timer',
     renotify: true,
     requireInteraction: true,
     vibrate: [250, 100, 250, 100, 400],
     data: { url: './' },
     actions: [
-      { action: 'open', title: '💪 Continuar Entrenamiento' }
+      { action: 'open', title: 'Continuar Entrenamiento' }
     ]
   };
   return self.registration.showNotification(title, options);
@@ -133,14 +146,14 @@ self.addEventListener('message', (event) => {
     const delayMs = Math.max(0, Number(event.data.delayMs) || 0);
     const exerciseName = event.data.exerciseName || '';
     const bodyText = exerciseName
-      ? `Descanso completado para ${exerciseName}. ¡Prepárate para la siguiente serie! 💪`
-      : 'Es hora de tu siguiente serie. ¡A darle con todo! 💪';
+      ? `Descanso completado para ${exerciseName}. Prepárate para la siguiente serie.`
+      : 'Es hora de tu siguiente serie en KORVUS.';
 
     if (delayMs > 0) {
       const timerPromise = new Promise((resolve) => {
         swRestTimerId = setTimeout(() => {
           swRestTimerId = null;
-          showRestFinishedNotification('⏱️ ¡Descanso terminado!', bodyText)
+          showRestFinishedNotification('KORVUS — Descanso terminado', bodyText)
             .then(resolve)
             .catch(resolve);
         }, delayMs);
@@ -158,7 +171,7 @@ self.addEventListener('message', (event) => {
       swRestTimerId = null;
     }
     if (self.registration && self.registration.getNotifications) {
-      self.registration.getNotifications({ tag: 'gymtracker-rest-timer' }).then((notifications) => {
+      self.registration.getNotifications({ tag: 'korvus-rest-timer' }).then((notifications) => {
         notifications.forEach((n) => n.close());
       });
     }
@@ -178,8 +191,8 @@ self.addEventListener('message', (event) => {
 // Standard Web Push Event Listener (for server-sent VAPID push payloads)
 self.addEventListener('push', (event) => {
   let payload = {
-    title: '⏱️ ¡Tiempo de descanso terminado!',
-    body: 'Es hora de tu siguiente serie en My GymTracker 💪'
+    title: 'KORVUS — Descanso terminado',
+    body: 'Es hora de tu siguiente serie en KORVUS.'
   };
 
   if (event.data) {

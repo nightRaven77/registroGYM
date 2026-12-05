@@ -8,6 +8,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 import backend.repository as repo_module
 from backend.database import Base
+from backend.rate_limit import reset_auth_rate_limiters
 import app_server
 
 
@@ -38,7 +39,9 @@ def isolated_test_db(tmp_path, monkeypatch):
     if app_server.get_db is not None:
         app_server.app.dependency_overrides[app_server.get_db] = override_get_db
 
+    reset_auth_rate_limiters()
     yield
 
+    reset_auth_rate_limiters()
     app_server.app.dependency_overrides.clear()
     test_engine.dispose()

@@ -55,6 +55,17 @@ class ProfileDataModel(Base):
     weights_json = Column(Text, nullable=True)
     history_json = Column(Text, nullable=True)
     active_session_json = Column(Text, nullable=True)
+    exercise_notes_json = Column(Text, nullable=True)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+
+
+class PushSubscriptionModel(Base):
+    __tablename__ = "push_subscriptions"
+
+    profile_id = Column(String, primary_key=True, index=True)
+    endpoint = Column(Text, nullable=False)
+    keys_json = Column(Text, nullable=True)
+    expiration_time = Column(String, nullable=True)
     updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
 
@@ -71,6 +82,6 @@ class ExerciseModel(Base):
     default_sets = Column(Integer, default=3)
     default_reps = Column(Integer, default=12)
     weight_unit = Column(String, default="reps")
-    image_url = Column(String, nullable=True)
+    image_url = Column(Text, nullable=True)
     musclewiki_url = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), default=utc_now)

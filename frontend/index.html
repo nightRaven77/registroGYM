@@ -1,19 +1,22 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-nr-theme="dark">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My GymTracker</title>
-  <meta name="theme-color" content="#090d16">
+  <title>KORVUS — by NightRaven</title>
+  <meta name="theme-color" content="#111827">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="GymTracker">
+  <meta name="apple-mobile-web-app-title" content="KORVUS">
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="assets/apple-touch-icon-precomposed.png">
-  <link rel="shortcut icon" href="assets/apple-touch-icon.png">
+  <link rel="shortcut icon" href="assets/favicon.ico">
+  <link rel="stylesheet" href="css/nightraven.css">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 
@@ -22,10 +25,10 @@
   <!-- App Header -->
   <header class="app-header">
     <div class="brand">
-      <img src="assets/icon.jpg" alt="Logo de My Gym Tracker" class="brand-logo-img">
-      <div class="brand-text">
-        <span class="brand-prefix">My</span>
-        <span class="brand-highlight">Gym Tracker</span>
+      <img src="assets/korvus-mark.svg" alt="KORVUS" class="brand-logo-img">
+      <div class="brand-text-stack">
+        <span class="brand-korvus">KORVUS</span>
+        <span class="brand-by-nr">by NightRaven</span>
       </div>
     </div>
     <div class="header-actions">
@@ -54,11 +57,11 @@
         <!-- Weekly Streak & Consistency Strip -->
         <div id="weeklyStreakCard" class="card streak-banner-card" style="padding: 12px 16px; margin-bottom: 14px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <div style="display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; color: #fff;">
-              <span aria-hidden="true">🔥</span>
+            <div style="display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; color: var(--nr-on-dark);">
+              <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
               <span id="streakTitleText">Constancia Semanal</span>
             </div>
-            <span id="streakCountBadge" class="badge badge-espalda">0 esta semana</span>
+            <span id="streakCountBadge" class="badge badge-espalda mono-num">0 esta semana</span>
           </div>
           <div id="weekDaysStrip" class="week-days-strip" role="list" aria-label="Actividad de los últimos 7 días">
             <!-- Populated via JS -->
@@ -66,8 +69,8 @@
         </div>
 
         <div class="workout-hero-card">
-          <h2 style="font-family: var(--font-heading); font-size: 24px; font-weight: 800; margin-bottom: 6px;">
-            ¡Hora de Entrenar! 💪
+          <h2 style="font-family: var(--font-heading); font-size: 24px; font-weight: 800; margin-bottom: 6px; color: var(--nr-on-dark);">
+            Hora de Entrenar
           </h2>
           <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 18px;">
             Selecciona tu rutina de hoy o inicia una sesión libre.
@@ -75,23 +78,28 @@
 
           <div class="form-group" style="text-align: left;">
             <label for="routineSelect" class="form-label">Seleccionar Rutina Activa:</label>
-            <select id="routineSelect" class="form-control">
+            <select id="routineSelect" name="routineSelect" class="form-control">
               <!-- Populated via JS -->
             </select>
           </div>
 
           <div class="form-group" style="text-align: left;">
             <label for="daySelect" class="form-label">Seleccionar Día de Hoy:</label>
-            <select id="daySelect" class="form-control">
+            <select id="daySelect" name="daySelect" class="form-control">
               <!-- Populated via JS -->
             </select>
           </div>
 
           <button id="btnStartWorkout" class="btn btn-primary mt-2">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M8 5v14l11-7z" />
             </svg>
             Iniciar Sesión de Entrenamiento
+          </button>
+
+          <button type="button" id="btnStartFreeWorkout" class="btn btn-secondary mt-2" style="width: 100%; border-color: rgba(56, 189, 248, 0.35); color: var(--accent-cyan);">
+            <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            Iniciar Sesión Libre (Sin Rutina)
           </button>
         </div>
 
@@ -99,7 +107,7 @@
         <div class="card">
           <div class="card-title">
             <span>Ejercicios Programados</span>
-            <span id="todayExerciseCount" class="badge badge-pectoral">0 ejercicios</span>
+            <span id="todayExerciseCount" class="badge badge-pectoral mono-num">0 ejercicios</span>
           </div>
           <div id="todayExercisesList" style="display: flex; flex-direction: column; gap: 8px;">
             <!-- Populated via JS -->
@@ -112,22 +120,31 @@
         <!-- Active Workout Session Header (Sticky with Linear Progress) -->
         <div class="workout-session-header">
           <div class="workout-session-top-row">
-            <div>
-              <div id="activeRoutineDayName" style="font-weight: 800; font-size: 15px; color: var(--accent-cyan);">Día 1:
-                Pierna</div>
-              <div id="workoutStartTime" style="font-size: 11px; color: var(--text-muted);">Inicio: --:--</div>
+            <div class="workout-session-title-wrap">
+              <div id="activeRoutineDayName" style="font-weight: 800; font-size: 15px; color: var(--accent-cyan);">Día 1: Pierna</div>
+              <div id="workoutStartTime" class="mono-num" style="font-size: 11px; color: var(--text-muted);">Inicio: --:--</div>
             </div>
-            <div style="text-align: right;">
-              <div id="sessionTimerDisplay" class="workout-timer-display" style="font-size: 23px; margin: 0;">00:00:00
-              </div>
-              <div style="display: flex; gap: 5px; margin-top: 4px; justify-content: flex-end; flex-wrap: wrap;">
-                <button id="btnToggleWakeLock" class="btn btn-secondary btn-sm" title="Mantener pantalla encendida durante el entrenamiento" aria-label="Mantener pantalla encendida">☀️ Pantalla</button>
-                <button id="btnTogglePushNotifications" class="btn btn-secondary btn-sm" title="Activar notificaciones Push de descanso" aria-label="Activar notificaciones Push para el tiempo de descanso">🔔 Push</button>
-                <button id="btnOpenPlateCalcHeader" class="btn btn-secondary btn-sm" title="Calculadora de discos" aria-label="Abrir calculadora de discos">🧮 Discos</button>
-                <button id="btnPauseWorkout" class="btn btn-secondary btn-sm">Pausar</button>
-                <button id="btnEndWorkout" class="btn btn-danger btn-sm">Finalizar</button>
-              </div>
+            <div style="text-align: right; flex-shrink: 0;">
+              <div id="sessionTimerDisplay" class="workout-timer-display" style="font-size: 23px; margin: 0;">00:00:00</div>
             </div>
+          </div>
+          <div class="workout-session-toolbar">
+            <div class="session-tool-icons">
+              <button type="button" id="btnToggleWakeLock" class="btn btn-secondary btn-sm btn-tool-icon" title="Mantener pantalla encendida durante el entrenamiento" aria-label="Mantener pantalla encendida" aria-pressed="false">
+                <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              </button>
+              <button type="button" id="btnTogglePushNotifications" class="btn btn-secondary btn-sm btn-tool-icon" title="Activar notificaciones Push de descanso" aria-label="Activar notificaciones Push para el tiempo de descanso" aria-pressed="false">
+                <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>
+              </button>
+              <button type="button" id="btnOpenPlateCalcHeader" class="btn btn-secondary btn-sm btn-tool-icon" title="Calculadora de discos" aria-label="Abrir calculadora de discos">
+                <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+              </button>
+              <button type="button" id="btnPauseWorkout" class="btn btn-secondary btn-sm btn-tool-icon" aria-label="Pausar entrenamiento">
+                <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>
+                <span>Pausar</span>
+              </button>
+            </div>
+            <button type="button" id="btnEndWorkout" class="btn btn-danger btn-sm btn-tool-icon" style="padding: 0 12px;">Finalizar</button>
           </div>
           <div class="workout-linear-progress" role="progressbar" aria-label="Progreso de series de la sesión" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="workoutLinearProgressBar">
             <div class="workout-linear-progress-fill" id="workoutLinearProgressFill"></div>
@@ -139,25 +156,25 @@
           <!-- Populated via JS -->
         </div>
 
-        <!-- Bottom Workout Actions Card (Appears below exercises) -->
+        <!-- Bottom Workout Actions Card -->
         <div id="workoutBottomActionsCard" class="card"
-          style="margin-top: 16px; margin-bottom: 80px; text-align: center; border-color: var(--accent-green); background: rgba(0, 230, 118, 0.05);">
+          style="margin-top: 16px; margin-bottom: 80px; text-align: center; border-color: var(--accent-green); background: rgba(0, 230, 118, 0.04);">
           <div id="workoutCompletionBanner" style="margin-bottom: 12px;">
-            <span style="font-size: 20px;" aria-hidden="true">💪</span>
-            <h4 id="workoutCompletionTitle" style="color: #fff; margin: 4px 0 2px 0; font-size: 15px;">Progreso de
-              Entrenamiento</h4>
-            <p id="workoutCompletionSubtitle" style="font-size: 12px; color: var(--text-muted); margin: 0;">Completa tus
-              series y presiona guardar para registrar la sesión en tu historial.</p>
+            <h4 id="workoutCompletionTitle" style="color: var(--nr-on-dark); margin: 4px 0 2px 0; font-size: 15px;">Progreso de Entrenamiento</h4>
+            <p id="workoutCompletionSubtitle" style="font-size: 12px; color: var(--text-muted); margin: 0;">Completa tus series y presiona guardar para registrar la sesión.</p>
           </div>
 
+          <button type="button" id="btnAddExerciseLive" class="btn btn-secondary btn-sm" style="width: 100%; margin-bottom: 10px; border-color: var(--glass-border); color: var(--accent-cyan);">
+            + Añadir Ejercicio Extra a esta Sesión
+          </button>
+
           <div style="display: flex; gap: 10px;">
-            <button id="btnDiscardWorkout" class="btn btn-secondary btn-sm"
-              style="flex: 1; border-color: var(--accent-red); color: var(--accent-red); font-weight: 700;">
-              🗑️ Descartar
+            <button id="btnDiscardWorkout" class="btn btn-danger btn-sm" style="flex: 1; font-weight: 700;">
+              Descartar
             </button>
             <button id="btnFinishWorkoutBottom" class="btn btn-primary btn-lg"
-              style="flex: 2; font-weight: 800; background: linear-gradient(135deg, var(--accent-green), #00b0ff); border: none; color: #000;">
-              ✨ Finalizar y Guardar
+              style="flex: 2; font-weight: 800;">
+              Finalizar y Guardar
             </button>
           </div>
         </div>
@@ -175,19 +192,19 @@
           <button id="btnNewRoutine" class="btn btn-primary btn-sm">+ Nueva</button>
         </div>
         <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 12px;">
-          Personaliza tus días, series objetivo y grupo muscular, o importa una plantilla probada en 1 clic:
+          Personaliza tus días, series objetivo, descanso por ejercicio o importa una plantilla en 1 clic:
         </p>
 
         <!-- Quick Routine Templates Bar -->
         <div class="templates-quick-bar" style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px;">
           <button class="btn btn-secondary btn-sm btn-template-preset" data-template="ppl" style="white-space: nowrap; font-size: 11px;">
-            ⚡ Plantilla PPL (3 Días)
+            Plantilla PPL (3 Días)
           </button>
           <button class="btn btn-secondary btn-sm btn-template-preset" data-template="upper_lower" style="white-space: nowrap; font-size: 11px;">
-            🔥 Upper / Lower (4 Días)
+            Upper / Lower (4 Días)
           </button>
           <button class="btn btn-secondary btn-sm btn-template-preset" data-template="full_body" style="white-space: nowrap; font-size: 11px;">
-            🏋️ Full Body (3 Días)
+            Full Body (3 Días)
           </button>
         </div>
 
@@ -196,7 +213,7 @@
         </div>
       </div>
 
-      <!-- Modal / Editor for Routine (Inline Card) -->
+      <!-- Routine Editor Card -->
       <div id="routineEditorCard" class="card hidden">
         <div class="card-title">
           <span id="editorTitle">Editar Rutina</span>
@@ -205,11 +222,11 @@
 
         <div class="form-group">
           <label for="routineNameInput" class="form-label">Nombre de la Rutina:</label>
-          <input type="text" id="routineNameInput" class="form-control" placeholder="Ej: Rutina Hipertrofia 5 Días">
+          <input type="text" id="routineNameInput" name="routineName" class="form-control" placeholder="Ej: Rutina Hipertrofia 5 Días">
         </div>
 
         <div class="form-group">
-          <label class="form-label">Días de la Rutina:</label>
+          <div class="form-label">Días de la Rutina:</div>
           <div id="daysEditorContainer">
             <!-- Day items rendered via JS -->
           </div>
@@ -227,12 +244,12 @@
       <div style="display: flex; gap: 8px; margin-bottom: 12px;">
         <div style="flex: 1;">
           <label for="catalogSearch" class="visually-hidden">Buscar ejercicio</label>
-          <input type="text" id="catalogSearch" class="form-control"
-            placeholder="🔍 Buscar ejercicio (ej. Prensa, Sentadilla)...">
+          <input type="text" id="catalogSearch" name="catalogSearch" class="form-control"
+            placeholder="Buscar ejercicio (ej. Prensa, Sentadilla)...">
         </div>
         <button id="btnOpenAddExerciseModal" class="btn btn-primary btn-sm"
           style="white-space: nowrap; font-weight: 700;">
-          + Ejercicio BD
+          + Ejercicio
         </button>
       </div>
 
@@ -256,16 +273,16 @@
     <!-- TAB 4: HISTORIAL Y REGISTROS -->
     <!-- =================================================================== -->
     <section id="tab-history" class="tab-content" aria-label="Historial de Entrenamientos">
-      <!-- Monthly Consistency Calendar (Strava / GitHub Style) -->
+      <!-- Monthly Consistency Calendar -->
       <div class="card" id="historyConsistencyCalendarCard">
         <div class="consistency-calendar-header">
           <div>
-            <span style="font-family: var(--font-heading); font-weight: 800; font-size: 16px; color: #fff;">📅 Calendario de Consistencia</span>
-            <div id="calendarMonthSummary" style="font-size: 11px; color: var(--accent-green); font-weight: 600; margin-top: 2px;">0 sesiones este mes</div>
+            <span style="font-family: var(--font-heading); font-weight: 800; font-size: 16px; color: var(--nr-on-dark);">Calendario de Consistencia</span>
+            <div id="calendarMonthSummary" class="mono-num" style="font-size: 11px; color: var(--accent-green); font-weight: 600; margin-top: 2px;">0 sesiones este mes</div>
           </div>
           <div style="display: flex; align-items: center; gap: 6px;">
             <button type="button" id="btnCalPrevMonth" class="btn btn-secondary btn-sm" style="padding: 4px 10px;" aria-label="Mes anterior">◀</button>
-            <span id="calendarMonthLabel" style="font-size: 13px; font-weight: 700; min-width: 105px; text-align: center; color: var(--accent-cyan);">--</span>
+            <span id="calendarMonthLabel" class="mono-num" style="font-size: 13px; font-weight: 700; min-width: 105px; text-align: center; color: var(--accent-cyan);">--</span>
             <button type="button" id="btnCalNextMonth" class="btn btn-secondary btn-sm" style="padding: 4px 10px;" aria-label="Mes siguiente">▶</button>
           </div>
         </div>
@@ -275,7 +292,7 @@
         <div id="consistencyCalendarGrid" class="consistency-calendar-grid">
           <!-- Populated via JS -->
         </div>
-        <div id="calendarFilterNotice" class="hidden" style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--accent-cyan); background: rgba(0,242,254,0.08); padding: 5px 10px; border-radius: 6px;">
+        <div id="calendarFilterNotice" class="hidden" style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--accent-cyan); background: rgba(56, 189, 248, 0.08); padding: 5px 10px; border-radius: 6px;">
           <span id="calendarFilterText">Filtrando por día</span>
           <button type="button" id="btnClearCalendarFilter" class="btn btn-secondary btn-sm" style="padding: 2px 8px; font-size: 10px;">Ver Todos ✕</button>
         </div>
@@ -283,7 +300,11 @@
 
       <div class="card">
         <div class="card-title">
-          <span>📜 Historial de Entrenamientos</span>
+          <span>Historial de Entrenamientos</span>
+          <button type="button" id="btnExportCSV" class="btn btn-secondary btn-sm" style="font-size: 11px;">
+            <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            Exportar CSV
+          </button>
         </div>
         <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">
           Registro de tus sesiones completadas con volumen total, duración y detalle por series.
@@ -309,7 +330,7 @@
       <!-- PRs Summary Card -->
       <div class="card">
         <div class="card-title">
-          <span>🏆 Récords Personales Efectivos (PRs)</span>
+          <span>Récords Personales Efectivos (PRs)</span>
         </div>
         <div id="prsContainer" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;">
           <!-- Populated via JS -->
@@ -318,8 +339,12 @@
 
       <!-- Interactive Anatomical SVG Muscle Heatmap Card -->
       <div class="card" id="muscleHeatmapCard">
-        <div class="card-title">
-          <span>🧬 Mapa de Calor Muscular (Series Efectivas)</span>
+        <div class="card-title" style="flex-wrap: wrap; gap: 8px;">
+          <span id="muscleHeatmapTitle">Mapa Anatómico de Carga</span>
+          <div id="heatmapModeToggle" class="unit-toggle-group" role="group" aria-label="Modo del mapa anatómico">
+            <button type="button" class="btn-unit-toggle active" data-heatmap-mode="volume">Volumen</button>
+            <button type="button" class="btn-unit-toggle" data-heatmap-mode="recovery">Recuperación 72h</button>
+          </div>
         </div>
         <div id="muscleHeatmapContainer">
           <!-- Populated via JS in analytics.js -->
@@ -329,11 +354,11 @@
       <!-- Progressive Overload Chart -->
       <div class="card">
         <div class="card-title" style="flex-wrap: wrap; gap: 6px;">
-          <span>📈 Sobrecarga Progresiva</span>
+          <span>Sobrecarga Progresiva</span>
         </div>
         <div class="form-group" style="margin-bottom: 10px;">
           <label for="analyticsExSelect" class="form-label">Seleccionar Ejercicio:</label>
-          <select id="analyticsExSelect" class="form-control">
+          <select id="analyticsExSelect" name="analyticsExSelect" class="form-control">
             <!-- Populated via JS -->
           </select>
         </div>
@@ -344,8 +369,12 @@
 
       <!-- Weekly Volume Chart -->
       <div class="card">
-        <div class="card-title">
-          <span>📊 Volumen por Sesión / Semana (kg)</span>
+        <div class="card-title" style="flex-wrap: wrap; gap: 8px;">
+          <span>Volumen de Carga (kg)</span>
+          <div id="volumeModeToggle" class="unit-toggle-group" role="group" aria-label="Modo de agrupación de volumen">
+            <button type="button" class="btn-unit-toggle active" data-vol-mode="weekly">Por Semana</button>
+            <button type="button" class="btn-unit-toggle" data-vol-mode="session">Por Sesión</button>
+          </div>
         </div>
         <div style="position: relative; height: 200px; width: 100%;">
           <canvas id="weeklyVolumeCanvas"></canvas>
@@ -355,7 +384,7 @@
       <!-- Muscle Group Distribution -->
       <div class="card">
         <div class="card-title">
-          <span>🎯 Enfoque por Grupo Muscular</span>
+          <span>Enfoque por Grupo Muscular</span>
         </div>
         <div style="position: relative; height: 210px; width: 100%;">
           <canvas id="muscleDistributionCanvas"></canvas>
@@ -363,511 +392,544 @@
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- FLOATING REST TIMER BANNER -->
-    <!-- =================================================================== -->
-    <div id="restTimerBanner" class="rest-timer-banner hidden" role="timer" aria-live="off">
-      <div class="rest-timer-main-row">
-        <div class="rest-timer-info">
-          <div>
-            <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; display: flex; align-items: center; gap: 4px;">
-              <span>Descanso</span>
-              <span id="restPushStatusBadge" style="font-size: 10px; color: var(--accent-cyan);"></span>
-            </div>
-            <div id="restTimerExerciseLabel" style="font-size: 11px; color: #fff; font-weight: 600; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Siguiente serie</div>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- FLOATING REST TIMER BANNER -->
+  <!-- =================================================================== -->
+  <div id="restTimerBanner" class="rest-timer-banner hidden" role="timer" aria-live="off">
+    <div class="rest-timer-main-row">
+      <div class="rest-timer-info">
+        <div>
+          <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; display: flex; align-items: center; gap: 4px;">
+            <span>Descanso</span>
+            <span id="restPushStatusBadge" class="mono-num" style="font-size: 10px; color: var(--accent-cyan);"></span>
           </div>
-          <div id="restTimerSeconds" class="rest-timer-seconds">60s</div>
+          <div id="restTimerExerciseLabel" style="font-size: 11px; color: var(--nr-on-dark); font-weight: 600; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Siguiente serie</div>
         </div>
-        <div class="rest-timer-controls">
-          <button id="btnRestPushToggle" class="btn btn-secondary btn-sm" title="Activar alerta Push en segundo plano" aria-label="Activar alerta Push en segundo plano">🔔</button>
-          <button id="btnRestMinus15" class="btn btn-secondary btn-sm" aria-label="Restar 15 segundos al descanso">-15s</button>
-          <button id="btnRestPlus15" class="btn btn-secondary btn-sm" aria-label="Sumar 15 segundos al descanso">+15s</button>
-          <button id="btnRestSkip" class="btn btn-primary btn-sm" aria-label="Saltar tiempo de descanso">Saltar</button>
-        </div>
+        <div id="restTimerSeconds" class="rest-timer-seconds">60s</div>
       </div>
-      <div class="rest-preset-pills" aria-label="Preselecciones rápidas de descanso">
-        <button type="button" class="btn-rest-preset" data-rest="60">60s</button>
-        <button type="button" class="btn-rest-preset" data-rest="90">90s</button>
-        <button type="button" class="btn-rest-preset" data-rest="120">2m</button>
-        <button type="button" class="btn-rest-preset" data-rest="180">3m</button>
-      </div>
-      <div class="rest-timer-progress-track" aria-hidden="true">
-        <div id="restTimerProgressFill" class="rest-timer-progress-fill"></div>
+      <div class="rest-timer-controls">
+        <button id="btnRestPushToggle" class="btn btn-secondary btn-sm" title="Activar alerta Push en segundo plano" aria-label="Activar alerta Push en segundo plano">Push</button>
+        <button id="btnRestMinus15" class="btn btn-secondary btn-sm mono-num" aria-label="Restar 15 segundos al descanso">-15s</button>
+        <button id="btnRestPlus15" class="btn btn-secondary btn-sm mono-num" aria-label="Sumar 15 segundos al descanso">+15s</button>
+        <button id="btnRestSkip" class="btn btn-primary btn-sm" aria-label="Saltar tiempo de descanso">Saltar</button>
       </div>
     </div>
+    <div class="rest-preset-pills" aria-label="Preselecciones rápidas de descanso">
+      <button type="button" class="btn-rest-preset mono-num" data-rest="60">60s</button>
+      <button type="button" class="btn-rest-preset mono-num" data-rest="90">90s</button>
+      <button type="button" class="btn-rest-preset mono-num" data-rest="120">2m</button>
+      <button type="button" class="btn-rest-preset mono-num" data-rest="180">3m</button>
+    </div>
+    <div class="rest-timer-progress-track" aria-hidden="true">
+      <div id="restTimerProgressFill" class="rest-timer-progress-fill"></div>
+    </div>
+  </div>
 
-    <!-- =================================================================== -->
-    <!-- BOTTOM NAVIGATION BAR -->
-    <!-- =================================================================== -->
-    <nav class="bottom-nav" aria-label="Navegación principal">
-      <button class="nav-item active" data-tab="tab-train" aria-label="Sección Entrenar">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 6.29 3.43 4.86 2 3.43 3.43 2 4.86l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43 1.43 1.43 1.43-1.43 1.43 1.43 1.43-1.43L22 20.57l-1.43-1.43L22 17.71l-1.43-1.43z" />
-        </svg>
-        <span>Entrenar</span>
-      </button>
-      <button class="nav-item" data-tab="tab-routines" aria-label="Sección Rutinas">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
-        </svg>
-        <span>Rutinas</span>
-      </button>
-      <button class="nav-item" data-tab="tab-catalog" aria-label="Sección Catálogo de Ejercicios">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z" />
-        </svg>
-        <span>Catálogo</span>
-      </button>
-      <button class="nav-item" data-tab="tab-history" aria-label="Sección Historial de Entrenamientos">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z" />
-        </svg>
-        <span>Historial</span>
-      </button>
-      <button class="nav-item" data-tab="tab-analytics" aria-label="Sección Progreso y Analítica">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
-        </svg>
-        <span>Progreso</span>
-      </button>
-    </nav>
+  <!-- =================================================================== -->
+  <!-- BOTTOM NAVIGATION BAR -->
+  <!-- =================================================================== -->
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button class="nav-item active" data-tab="tab-train" aria-label="Sección Entrenar">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 6.29 3.43 4.86 2 3.43 3.43 2 4.86l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43 1.43 1.43 1.43-1.43 1.43 1.43 1.43-1.43L22 20.57l-1.43-1.43L22 17.71l-1.43-1.43z" />
+      </svg>
+      <span>Entrenar</span>
+    </button>
+    <button class="nav-item" data-tab="tab-routines" aria-label="Sección Rutinas">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
+      </svg>
+      <span>Rutinas</span>
+    </button>
+    <button class="nav-item" data-tab="tab-catalog" aria-label="Sección Catálogo de Ejercicios">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z" />
+      </svg>
+      <span>Catálogo</span>
+    </button>
+    <button class="nav-item" data-tab="tab-history" aria-label="Sección Historial de Entrenamientos">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z" />
+      </svg>
+      <span>Historial</span>
+    </button>
+    <button class="nav-item" data-tab="tab-analytics" aria-label="Sección Progreso y Analítica">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
+      </svg>
+      <span>Progreso</span>
+    </button>
+  </nav>
 
-    <!-- =================================================================== -->
-    <!-- MODAL DE SELECCIÓN Y GESTIÓN DE PERFILES & AUTENTICACIÓN (PROFILE HUB) -->
-    <!-- =================================================================== -->
-    <div id="profileModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
-      <div class="profile-hub-card">
+  <!-- =================================================================== -->
+  <!-- MODAL DE SELECCIÓN Y GESTIÓN DE PERFILES & AUTENTICACIÓN (PROFILE HUB) -->
+  <!-- =================================================================== -->
+  <div id="profileModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="profile-hub-card">
 
-        <!-- Header Bar -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-          <h3 id="profileModalTitle" style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff;">
-            👤 Mi Perfil & Cuenta
-          </h3>
-          <button id="btnCloseProfileModal" class="btn btn-secondary btn-sm"
-            style="border-radius: 50%; width: 32px; height: 32px; padding: 0;"
-            aria-label="Cerrar modal de perfiles">✕</button>
-        </div>
+      <!-- Header Bar -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 id="profileModalTitle" style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: var(--nr-on-dark);">
+          Mi Perfil y Cuenta
+        </h3>
+        <button id="btnCloseProfileModal" class="btn btn-secondary btn-sm"
+          style="border-radius: 50%; width: 32px; height: 32px; padding: 0;"
+          aria-label="Cerrar modal de perfiles">✕</button>
+      </div>
 
-        <!-- STATE 1: LOGGED IN USER DASHBOARD -->
-        <div id="loggedInDashboard" class="hidden">
-          <!-- Active Profile Hero Card -->
-          <div class="profile-avatar-hero">
-            <div id="profileHeroAvatar" class="profile-avatar-badge" title="Toca para cambiar avatar" role="button" tabindex="0" aria-label="Cambiar avatar de perfil">👤</div>
-            <div style="flex: 1;">
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <label for="editProfileNameInput" class="visually-hidden">Nombre de perfil</label>
-                <input type="text" id="editProfileNameInput" class="form-control"
-                  style="font-weight: 800; font-size: 16px; background: transparent; border: none; border-bottom: 1px dashed var(--accent-cyan); padding: 2px 4px; color: #fff; width: 140px;"
-                  placeholder="Tu Nombre">
-                <button id="btnSaveProfileName" class="btn btn-primary btn-sm"
-                  style="padding: 2px 8px; font-size: 11px;">Guardar</button>
-              </div>
-              <div id="userEmailDisplay" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;"></div>
-              <div id="profileLevelBadge"
-                style="font-size: 11px; color: var(--accent-cyan); margin-top: 4px; font-weight: 600;">
-                🏆 Atleta Dedicado • <span id="profileWorkoutCount">0</span> Sesiones
-              </div>
+      <!-- STATE 1: LOGGED IN USER DASHBOARD -->
+      <div id="loggedInDashboard" class="hidden">
+        <div class="profile-avatar-hero">
+          <div id="profileHeroAvatar" class="profile-avatar-badge" title="Toca para cambiar avatar" role="button" tabindex="0" aria-label="Cambiar avatar de perfil">👤</div>
+          <div style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <label for="editProfileNameInput" class="visually-hidden">Nombre de perfil</label>
+              <input type="text" id="editProfileNameInput" name="profileName" class="form-control"
+                style="font-weight: 800; font-size: 16px; background: transparent; border: none; border-bottom: 1px dashed var(--accent-cyan); padding: 2px 4px; color: var(--nr-on-dark); width: 140px;"
+                placeholder="Tu Nombre">
+              <button id="btnSaveProfileName" class="btn btn-primary btn-sm"
+                style="padding: 4px 10px; font-size: 11px;">Guardar</button>
             </div>
-          </div>
-
-          <!-- Emoji Picker Accordion/Grid -->
-          <div id="avatarPickerGrid" class="emoji-grid-picker hidden">
-            <span class="emoji-picker-item" data-emoji="👤">👤</span>
-            <span class="emoji-picker-item" data-emoji="👩🏻">👩🏻</span>
-            <span class="emoji-picker-item" data-emoji="⚡">⚡</span>
-            <span class="emoji-picker-item" data-emoji="🏋️‍♂️">🏋️‍♂️</span>
-            <span class="emoji-picker-item" data-emoji="🏋️‍♀️">🏋️‍♀️</span>
-            <span class="emoji-picker-item" data-emoji="🔥">🔥</span>
-            <span class="emoji-picker-item" data-emoji="💪">💪</span>
-            <span class="emoji-picker-item" data-emoji="🏆">🏆</span>
-            <span class="emoji-picker-item" data-emoji="🦍">🦍</span>
-            <span class="emoji-picker-item" data-emoji="🦁">🦁</span>
-            <span class="emoji-picker-item" data-emoji="🤖">🤖</span>
-            <span class="emoji-picker-item" data-emoji="👑">👑</span>
-          </div>
-
-          <div
-            style="background: rgba(0, 230, 118, 0.1); border: 1px solid #00e676; border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 16px; font-size: 12px; color: #00e676; display: flex; align-items: center; justify-content: space-between;">
-            <span>🟢 Sincronización activa con Supabase</span>
-            <button id="btnLogout" class="btn btn-danger btn-sm" style="font-size: 11px; padding: 3px 8px;">🚪 Cerrar
-              Sesión</button>
+            <div id="userEmailDisplay" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;"></div>
+            <div id="profileLevelBadge" class="mono-num"
+              style="font-size: 11px; color: var(--accent-cyan); margin-top: 4px; font-weight: 600;">
+              Atleta KORVUS · <span id="profileWorkoutCount">0</span> Sesiones
+            </div>
           </div>
         </div>
 
-        <!-- STATE 2: AUTH GATEWAY (LOGIN / REGISTER / GUEST) -->
-        <div id="authGatewayContainer">
-          <div class="auth-tabs-group" role="tablist">
-            <button id="tabAuthLogin" class="auth-tab-btn active">🔑 Iniciar Sesión</button>
-            <button id="tabAuthRegister" class="auth-tab-btn">✨ Crear Cuenta</button>
-            <button id="tabAuthGuest" class="auth-tab-btn">👤 Modo Invitado</button>
-          </div>
+        <div id="avatarPickerGrid" class="emoji-grid-picker hidden">
+          <span class="emoji-picker-item" data-emoji="👤">👤</span>
+          <span class="emoji-picker-item" data-emoji="👩🏻">👩🏻</span>
+          <span class="emoji-picker-item" data-emoji="⚡">⚡</span>
+          <span class="emoji-picker-item" data-emoji="🏋️‍♂️">🏋️‍♂️</span>
+          <span class="emoji-picker-item" data-emoji="🏋️‍♀️">🏋️‍♀️</span>
+          <span class="emoji-picker-item" data-emoji="🔥">🔥</span>
+          <span class="emoji-picker-item" data-emoji="💪">💪</span>
+          <span class="emoji-picker-item" data-emoji="🏆">🏆</span>
+          <span class="emoji-picker-item" data-emoji="🦍">🦍</span>
+          <span class="emoji-picker-item" data-emoji="🦁">🦁</span>
+          <span class="emoji-picker-item" data-emoji="🤖">🤖</span>
+          <span class="emoji-picker-item" data-emoji="👑">👑</span>
+        </div>
 
-          <!-- Auth Form for Login / Register -->
-          <div id="authFormSection">
-            <div id="authFormFields" style="display: flex; flex-direction: column; gap: 8px;">
-              <label for="authName" class="visually-hidden">Nombre Completo</label>
-              <input type="text" id="authName" class="form-control hidden" placeholder="Nombre Completo" autocomplete="name">
-              <label for="authEmail" class="visually-hidden">Correo electrónico</label>
-              <input type="email" id="authEmail" class="form-control" placeholder="Correo electrónico" autocomplete="email">
-              <label for="authPassword" class="visually-hidden">Contraseña</label>
-              <input type="password" id="authPassword" class="form-control" placeholder="Contraseña" autocomplete="current-password">
+        <div
+          style="background: rgba(0, 230, 118, 0.1); border: 1px solid #00e676; border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 12px; font-size: 12px; color: #00e676; display: flex; align-items: center; justify-content: space-between;">
+          <span>Sincronización activa con Nube</span>
+          <button id="btnLogout" class="btn btn-danger btn-sm" style="font-size: 11px; padding: 4px 10px;">Cerrar Sesión</button>
+        </div>
 
-              <!-- Avatar Picker for Registration -->
-              <div id="authRegisterAvatarGroup" class="hidden mt-1">
-                <label class="form-label" style="font-size: 11px;">Elige tu avatar inicial:</label>
-                <div id="authRegisterEmojiPicker" class="emoji-grid-picker" style="margin-top: 4px;">
-                  <span class="emoji-picker-item selected" data-emoji="👨">👨</span>
-                  <span class="emoji-picker-item" data-emoji="👩🏻">👩🏻</span>
-                  <span class="emoji-picker-item" data-emoji="⚡">⚡</span>
-                  <span class="emoji-picker-item" data-emoji="🏋️‍♂️">🏋️‍♂️</span>
-                  <span class="emoji-picker-item" data-emoji="🏋️‍♀️">🏋️‍♀️</span>
-                  <span class="emoji-picker-item" data-emoji="🔥">🔥</span>
-                  <span class="emoji-picker-item" data-emoji="💪">💪</span>
-                  <span class="emoji-picker-item" data-emoji="🏆">🏆</span>
-                </div>
-              </div>
+        <button type="button" id="btnToggleAccountSecurity" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: space-between; margin-bottom: 10px;" aria-expanded="false" aria-controls="accountSecurityPanel">
+          <span>Seguridad de Cuenta (Contraseña / Eliminar)</span>
+          <span id="accountSecurityChevron" aria-hidden="true">▾</span>
+        </button>
 
-              <button id="btnSubmitAuth" class="btn btn-primary btn-sm mt-2" style="width: 100%;">
-                Iniciar Sesión con JWT
-              </button>
-            </div>
-            <div id="authStatusMessage" style="font-size: 11px; text-align: center; margin-top: 8px;" role="status" aria-live="polite"></div>
-          </div>
+        <div id="accountSecurityPanel" class="account-security-panel hidden">
+          <form id="changePasswordForm" class="account-security-form" novalidate>
+            <input type="email" id="changePwEmailHidden" name="username" autocomplete="username" class="hidden" readonly aria-hidden="true" tabindex="-1">
+            <div class="form-label" style="margin-bottom: 2px;">Cambiar Contraseña:</div>
+            <label for="currentPasswordInput" class="visually-hidden">Contraseña actual</label>
+            <input type="password" id="currentPasswordInput" name="currentPassword" class="form-control" placeholder="Contraseña actual" autocomplete="current-password">
+            <label for="newPasswordInput" class="visually-hidden">Nueva contraseña</label>
+            <input type="password" id="newPasswordInput" name="newPassword" class="form-control" placeholder="Nueva contraseña (mín. 6 caracteres)" autocomplete="new-password">
+            <label for="confirmNewPasswordInput" class="visually-hidden">Confirmar nueva contraseña</label>
+            <input type="password" id="confirmNewPasswordInput" name="confirmNewPassword" class="form-control" placeholder="Confirmar nueva contraseña" autocomplete="new-password">
+            <button type="submit" id="btnSubmitChangePassword" class="btn btn-primary btn-sm" style="width: 100%; margin-top: 2px;">Actualizar Contraseña</button>
+          </form>
 
-          <!-- Guest Mode Details Box -->
-          <div id="guestModeSection" class="hidden"
-            style="background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; text-align: center;">
-            <div style="font-size: 36px; margin-bottom: 8px;" aria-hidden="true">👤</div>
-            <h4 style="font-family: var(--font-heading); color: #fff; font-size: 16px; margin-bottom: 6px;">Modo
-              Invitado
-              (Solo Dispositivo)</h4>
-            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.4;">
-              Entrena inmediatamente sin crear cuenta. Tus rutinas e historial se guardarán exclusivamente en tu
-              celular/dispositivo sin subirse a la nube.
+          <form id="deleteAccountForm" class="danger-zone-box" novalidate>
+            <input type="email" id="deleteAccEmailHidden" name="username" autocomplete="username" class="hidden" readonly aria-hidden="true" tabindex="-1">
+            <div class="form-label" style="color: var(--accent-red); margin-bottom: 2px;">Zona de Peligro</div>
+            <p style="font-size: 11px; color: var(--text-muted); margin: 0 0 6px 0; line-height: 1.4;">
+              Elimina permanentemente tu cuenta, rutinas e historial de la nube y de este dispositivo.
             </p>
-            <button id="btnContinueAsGuest" class="btn btn-secondary btn-sm" style="width: 100%;">
-              ⚡ Continuar como Invitado
-            </button>
-          </div>
+            <label for="deleteAccountPasswordInput" class="visually-hidden">Contraseña actual para eliminar cuenta</label>
+            <input type="password" id="deleteAccountPasswordInput" name="deleteAccountPassword" class="form-control" placeholder="Ingresa tu contraseña para confirmar" autocomplete="current-password">
+            <button type="submit" id="btnDeleteAccount" class="btn btn-danger btn-sm" style="width: 100%; margin-top: 4px;">Eliminar Cuenta Permanentemente</button>
+          </form>
         </div>
-
-        <!-- Backup & Restore Section -->
-        <div style="border-top: 1px solid var(--border-color); margin-top: 16px; padding-top: 14px;">
-          <label class="form-label">💾 Copia de Seguridad JSON:</label>
-          <div style="display: flex; gap: 8px;">
-            <button id="btnExportBackup" class="btn btn-secondary btn-sm" style="width: 50%;">📦 Exportar JSON</button>
-            <button id="btnImportBackup" class="btn btn-secondary btn-sm" style="width: 50%;">📥 Importar JSON</button>
-            <input type="file" id="importFileInput" accept=".json" class="hidden" aria-label="Seleccionar archivo JSON de respaldo">
-          </div>
-        </div>
-
       </div>
-    </div>
 
-    <!-- Modal: Add Custom Exercise to DB -->
-    <div id="addExerciseModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="addExerciseModalTitle">
-      <div class="modal-card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-          <h3 id="addExerciseModalTitle" style="font-family: var(--font-heading); font-size: 18px; color: #fff; margin: 0;">⚡ Añadir Ejercicio a la
-            BD</h3>
-          <button id="btnCloseAddExerciseModal" class="btn btn-secondary btn-sm" aria-label="Cerrar modal de nuevo ejercicio">✕</button>
+      <!-- STATE 2: AUTH GATEWAY (LOGIN / REGISTER / GUEST) -->
+      <div id="authGatewayContainer">
+        <!-- NightRaven full logo on wide viewports (>= 410px rendered width per Brand Guidelines Sec. 04) -->
+        <div class="nr-auth-logo-desktop">
+          <img src="assets/brand/logo.svg" alt="NightRaven77 - Software Engineering">
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 10px;">
-          <div class="form-group">
-            <label for="newExName" class="form-label">Nombre del Ejercicio:</label>
-            <input type="text" id="newExName" class="form-control" placeholder="Ej. Sentadilla Búlgara en Smith">
-          </div>
+        <div class="auth-tabs-group" role="tablist">
+          <button id="tabAuthLogin" class="auth-tab-btn active">Iniciar Sesión</button>
+          <button id="tabAuthRegister" class="auth-tab-btn">Crear Cuenta</button>
+          <button id="tabAuthGuest" class="auth-tab-btn">Modo Invitado</button>
+        </div>
 
-          <div class="form-group">
-            <label for="newExCategory" class="form-label">Grupo Muscular / Categoría:</label>
-            <select id="newExCategory" class="form-control">
-              <option value="Pierna">Pierna</option>
-              <option value="Pectoral">Pectoral</option>
-              <option value="Espalda">Espalda</option>
-              <option value="Hombro">Hombro</option>
-              <option value="Bíceps">Bíceps</option>
-              <option value="Tríceps">Tríceps</option>
-              <option value="Abdomen">Abdomen</option>
-            </select>
-          </div>
+        <div id="authFormSection">
+          <form id="authFormFields" style="display: flex; flex-direction: column; gap: 8px;" novalidate>
+            <label for="authName" class="visually-hidden">Nombre Completo</label>
+            <input type="text" id="authName" name="name" class="form-control hidden" placeholder="Nombre Completo" autocomplete="name">
+            <label for="authEmail" class="visually-hidden">Correo electrónico</label>
+            <input type="email" id="authEmail" name="email" class="form-control" placeholder="Correo electrónico" autocomplete="email">
+            <label for="authPassword" class="visually-hidden">Contraseña</label>
+            <input type="password" id="authPassword" name="password" class="form-control" placeholder="Contraseña (mín. 6 caracteres)" autocomplete="current-password">
 
-          <div class="form-group">
-            <label for="newExEquipment" class="form-label">Equipamiento:</label>
-            <input type="text" id="newExEquipment" class="form-control"
-              placeholder="Ej. Mancuernas, Barra, Máquina, Polea">
-          </div>
-
-          <div style="display: flex; gap: 10px;">
-            <div class="form-group" style="flex: 1;">
-              <label for="newExSets" class="form-label">Series base:</label>
-              <input type="number" id="newExSets" class="form-control" value="3" min="1">
+            <div id="authRegisterAvatarGroup" class="hidden mt-1">
+              <div class="form-label" style="font-size: 11px;">Elige tu avatar inicial:</div>
+              <div id="authRegisterEmojiPicker" class="emoji-grid-picker" style="margin-top: 4px;">
+                <span class="emoji-picker-item selected" data-emoji="👨">👨</span>
+                <span class="emoji-picker-item" data-emoji="👩🏻">👩🏻</span>
+                <span class="emoji-picker-item" data-emoji="⚡">⚡</span>
+                <span class="emoji-picker-item" data-emoji="🏋️‍♂️">🏋️‍♂️</span>
+                <span class="emoji-picker-item" data-emoji="🏋️‍♀️">🏋️‍♀️</span>
+                <span class="emoji-picker-item" data-emoji="🔥">🔥</span>
+                <span class="emoji-picker-item" data-emoji="💪">💪</span>
+                <span class="emoji-picker-item" data-emoji="🏆">🏆</span>
+              </div>
             </div>
-            <div class="form-group" style="flex: 1;">
-              <label for="newExReps" class="form-label">Reps base:</label>
-              <input type="number" id="newExReps" class="form-control" value="12" min="1">
-            </div>
-          </div>
 
-          <button id="btnSubmitNewExercise" class="btn btn-primary btn-lg mt-2" style="width: 100%;">
-            ✨ Guardar Ejercicio en Base de Datos
+            <button type="submit" id="btnSubmitAuth" class="btn btn-primary btn-sm mt-2" style="width: 100%;">
+              Iniciar Sesión con JWT
+            </button>
+          </form>
+          <div id="authStatusMessage" style="font-size: 11px; text-align: center; margin-top: 8px;" role="status" aria-live="polite"></div>
+        </div>
+
+        <div id="guestModeSection" class="hidden"
+          style="background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; text-align: center;">
+          <h4 style="font-family: var(--font-heading); color: var(--nr-on-dark); font-size: 16px; margin-bottom: 6px;">Modo Invitado (Solo Dispositivo)</h4>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.4;">
+            Entrena inmediatamente sin crear cuenta. Tus rutinas e historial se guardarán exclusivamente en tu dispositivo sin subirse a la nube.
+          </p>
+          <button id="btnContinueAsGuest" class="btn btn-secondary btn-sm" style="width: 100%;">
+            Continuar como Invitado
           </button>
         </div>
       </div>
-    </div>
 
-    <!-- =================================================================== -->
-    <!-- MODAL: Cambiar Ejercicio en Entrenamiento Activo -->
-    <!-- =================================================================== -->
-    <div id="swapExerciseModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="swapModalTitle">
-      <div class="modal-card card" style="max-width: 480px; width: 92%;">
-        <div class="card-title">
-          <span id="swapModalTitle">🔄 Cambiar Ejercicio</span>
-          <button id="btnCloseSwapModal" class="btn btn-secondary btn-sm" aria-label="Cerrar modal de cambio de ejercicio">✕</button>
-        </div>
-        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
-          Selecciona un nuevo ejercicio del catálogo para reemplazar el actual en tu sesión.
-        </p>
-
-        <label for="swapSearchInput" class="visually-hidden">Buscar ejercicio sustituto</label>
-        <input type="text" id="swapSearchInput" class="form-control mb-2" placeholder="Buscar ejercicio sustituto...">
-
-        <div id="swapExerciseListContainer"
-          style="max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
-          <!-- Populated via JS -->
+      <!-- Backup & Restore Section -->
+      <div style="border-top: 1px solid var(--border-color); margin-top: 16px; padding-top: 14px;">
+        <div class="form-label">Copia de Seguridad JSON:</div>
+        <div style="display: flex; gap: 8px;">
+          <button id="btnExportBackup" class="btn btn-secondary btn-sm" style="width: 50%;">Exportar JSON</button>
+          <button id="btnImportBackup" class="btn btn-secondary btn-sm" style="width: 50%;">Importar JSON</button>
+          <input type="file" id="importFileInput" name="importBackupFile" accept=".json" class="hidden" aria-label="Seleccionar archivo JSON de respaldo">
         </div>
       </div>
-    </div>
 
-    <!-- =================================================================== -->
-    <!-- MODAL: Editar Registro de Historial -->
-    <!-- =================================================================== -->
-    <div id="editHistoryModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="editHistoryModalTitle">
-      <div class="modal-card card" style="max-width: 500px; width: 92%;">
-        <div class="card-title">
-          <span id="editHistoryModalTitle">✏️ Editar Entrenamiento Guardado</span>
-          <button id="btnCloseEditHistoryModal" class="btn btn-secondary btn-sm" aria-label="Cerrar modal de edición de historial">✕</button>
+      <!-- NightRaven Official Authorship & Brand Strip -->
+      <div class="nr-about-strip">
+        <div class="nr-mark-frame">
+          <img src="assets/brand/nightraven-mark.svg" alt="NightRaven" width="36" height="36">
         </div>
-        <div id="editHistoryFormContent"
-          style="display: flex; flex-direction: column; gap: 12px; max-height: 400px; overflow-y: auto; margin-top: 10px;">
-          <!-- Populated via JS -->
+        <div class="nr-about-text">
+          <div class="nr-about-title">Erick David Mejía Pérez · NightRaven</div>
+          <div class="nr-about-meta mono-num">KORVUS v3.3 · Offline-First Strength Telemetry</div>
         </div>
-        <button id="btnSaveEditHistory" class="btn btn-primary btn-lg mt-3" style="width: 100%;">
-          💾 Guardar Cambios en Historial
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal: Add Custom Exercise to DB (with optional Photo/GIF) -->
+  <div id="addExerciseModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="addExerciseModalTitle">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 id="addExerciseModalTitle" style="font-family: var(--font-heading); font-size: 18px; color: var(--nr-on-dark); margin: 0;">Añadir Ejercicio al Catálogo</h3>
+        <button id="btnCloseAddExerciseModal" class="btn btn-secondary btn-sm" aria-label="Cerrar modal de nuevo ejercicio">✕</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="form-group">
+          <label for="newExName" class="form-label">Nombre del Ejercicio:</label>
+          <input type="text" id="newExName" name="newExName" class="form-control" placeholder="Ej. Sentadilla Búlgara en Smith">
+        </div>
+
+        <div class="form-group">
+          <label for="newExCategory" class="form-label">Grupo Muscular / Categoría:</label>
+          <select id="newExCategory" name="newExCategory" class="form-control">
+            <option value="Pierna">Pierna</option>
+            <option value="Pectoral">Pectoral</option>
+            <option value="Espalda">Espalda</option>
+            <option value="Hombro">Hombro</option>
+            <option value="Bíceps">Bíceps</option>
+            <option value="Tríceps">Tríceps</option>
+            <option value="Abdomen">Abdomen</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="newExEquipment" class="form-label">Equipamiento:</label>
+          <input type="text" id="newExEquipment" name="newExEquipment" class="form-control" placeholder="Ej. Mancuernas, Barra, Máquina, Polea">
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+          <div class="form-group" style="flex: 1;">
+            <label for="newExSets" class="form-label">Series base:</label>
+            <input type="number" id="newExSets" name="newExSets" class="form-control mono-num" value="3" min="1">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label for="newExReps" class="form-label">Reps base:</label>
+            <input type="number" id="newExReps" name="newExReps" class="form-control mono-num" value="12" min="1">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="newExMediaInput" class="form-label">Foto o GIF Personalizado (Opcional):</label>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <input type="file" id="newExMediaInput" name="newExMedia" accept="image/png,image/jpeg,image/webp,image/gif" class="form-control" style="font-size: 12px; padding: 7px;">
+            <button type="button" id="btnClearNewExMedia" class="btn btn-secondary btn-sm hidden">Quitar imagen</button>
+          </div>
+          <img id="newExMediaPreview" src="" alt="Vista previa de ejercicio" class="hidden" style="margin-top: 8px; max-height: 110px; border-radius: 10px; border: 1px solid var(--glass-border);">
+        </div>
+
+        <button id="btnSubmitNewExercise" class="btn btn-primary btn-lg mt-2" style="width: 100%;">
+          Guardar Ejercicio
         </button>
       </div>
     </div>
+  </div>
 
-    <!-- =================================================================== -->
-    <!-- MODAL: Temporizador de Ejercicio por Tiempo -->
-    <!-- =================================================================== -->
-    <div id="exerciseTimerModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="exTimerModalTitle">
-      <div class="modal-card card" style="max-width: 360px; width: 88%; text-align: center;">
-        <div class="card-title" style="justify-content: center;">
-          <span id="exTimerModalTitle">⏱️ Temporizador de Ejercicio</span>
-        </div>
-        <div id="exTimerDisplay"
-          style="font-size: 48px; font-weight: 900; color: var(--accent-cyan); margin: 16px 0; letter-spacing: 2px;">
-          00:45</div>
-        <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 12px;">
-          <button id="btnExTimerSub10" class="btn btn-secondary btn-sm" aria-label="Restar 10 segundos">-10s</button>
-          <button id="btnExTimerAdd10" class="btn btn-secondary btn-sm" aria-label="Sumar 10 segundos">+10s</button>
-        </div>
-        <div style="display: flex; gap: 10px;">
-          <button id="btnExTimerClose" class="btn btn-secondary btn-sm" style="flex: 1;">Cerrar</button>
-          <button id="btnExTimerToggle" class="btn btn-primary btn-lg"
-            style="flex: 2; font-weight: 800; background: linear-gradient(135deg, var(--accent-green), #00b0ff); border: none; color: #000;">
-            ▶ Iniciar
-          </button>
-        </div>
+  <!-- MODAL: Cambiar o Añadir Ejercicio en Entrenamiento Activo -->
+  <div id="swapExerciseModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="swapModalTitle">
+    <div class="modal-card card" style="max-width: 480px; width: 92%;">
+      <div class="card-title">
+        <span id="swapModalTitle" style="display:flex; align-items:center; gap:6px;">Cambiar Ejercicio</span>
+        <button id="btnCloseSwapModal" class="btn btn-secondary btn-sm" aria-label="Cerrar modal de cambio de ejercicio">✕</button>
+      </div>
+      <p id="swapModalDesc" style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+        Selecciona un nuevo ejercicio del catálogo para reemplazar el actual en tu sesión.
+      </p>
+
+      <label for="swapSearchInput" class="visually-hidden">Buscar ejercicio sustituto</label>
+      <input type="text" id="swapSearchInput" name="swapSearch" class="form-control mb-2" placeholder="Buscar ejercicio...">
+
+      <div id="swapExerciseListContainer"
+        style="max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
+        <!-- Populated via JS -->
       </div>
     </div>
+  </div>
 
-    <!-- =================================================================== -->
-    <!-- MODAL: Calculadora de Discos (Plate Calculator) -->
-    <!-- =================================================================== -->
-    <div id="plateCalculatorModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="plateCalcTitle">
-      <div class="modal-card card" style="max-width: 420px; width: 92%;">
-        <div class="card-title">
-          <span id="plateCalcTitle">🧮 Calculadora de Discos por Lado</span>
-          <button id="btnClosePlateCalcModal" class="btn btn-secondary btn-sm" aria-label="Cerrar calculadora de discos">✕</button>
+  <!-- MODAL: Editar Registro de Historial -->
+  <div id="editHistoryModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="editHistoryModalTitle">
+    <div class="modal-card card" style="max-width: 500px; width: 92%;">
+      <div class="card-title">
+        <span id="editHistoryModalTitle">Editar Entrenamiento Guardado</span>
+        <button id="btnCloseEditHistoryModal" class="btn btn-secondary btn-sm" aria-label="Cerrar modal de edición de historial">✕</button>
+      </div>
+      <div id="editHistoryFormContent"
+        style="display: flex; flex-direction: column; gap: 12px; max-height: 400px; overflow-y: auto; margin-top: 10px;">
+        <!-- Populated via JS -->
+      </div>
+      <button id="btnSaveEditHistory" class="btn btn-primary btn-lg mt-3" style="width: 100%;">
+        Guardar Cambios en Historial
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: Temporizador de Ejercicio por Tiempo -->
+  <div id="exerciseTimerModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="exTimerModalTitle">
+    <div class="modal-card card" style="max-width: 360px; width: 88%; text-align: center;">
+      <div class="card-title" style="justify-content: center;">
+        <span id="exTimerModalTitle">Temporizador de Ejercicio</span>
+      </div>
+      <div id="exTimerDisplay" class="mono-num"
+        style="font-size: 48px; font-weight: 900; color: var(--accent-cyan); margin: 16px 0; letter-spacing: 2px;">
+        00:45</div>
+      <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 12px;">
+        <button id="btnExTimerSub10" class="btn btn-secondary btn-sm mono-num" aria-label="Restar 10 segundos">-10s</button>
+        <button id="btnExTimerAdd10" class="btn btn-secondary btn-sm mono-num" aria-label="Sumar 10 segundos">+10s</button>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button id="btnExTimerClose" class="btn btn-secondary btn-sm" style="flex: 1;">Cerrar</button>
+        <button id="btnExTimerToggle" class="btn btn-primary btn-lg" style="flex: 2; font-weight: 800;">
+          Iniciar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Calculadora de Discos (Plate Calculator) -->
+  <div id="plateCalculatorModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="plateCalcTitle">
+    <div class="modal-card card" style="max-width: 420px; width: 92%;">
+      <div class="card-title">
+        <span id="plateCalcTitle">Calculadora de Discos por Lado</span>
+        <button id="btnClosePlateCalcModal" class="btn btn-secondary btn-sm" aria-label="Cerrar calculadora de discos">✕</button>
+      </div>
+      <div class="form-group">
+        <label for="plateTargetWeightInput" class="form-label">Peso Total Objetivo (kg):</label>
+        <input type="number" id="plateTargetWeightInput" name="plateTargetWeight" class="form-control mono-num" value="60" step="2.5" min="0">
+      </div>
+      <div class="form-group">
+        <label for="plateBarWeightSelect" class="form-label">Peso de la Barra / Máquina:</label>
+        <select id="plateBarWeightSelect" name="plateBarWeight" class="form-control">
+          <option value="20">Barra Olímpica Estándar (20 kg)</option>
+          <option value="15">Barra Olímpica 15 kg</option>
+          <option value="10">Barra Z / Corta (10 kg)</option>
+          <option value="0">Sin Barra / Prensa (0 kg)</option>
+        </select>
+      </div>
+      <div id="plateCalcResultBox" style="background: rgba(56, 189, 248, 0.06); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 14px; text-align: center;">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Guía Visual Animada de Ejercicio + Mini Mapa Muscular -->
+  <div id="exerciseGuideModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="guideExTitle">
+    <div class="modal-card card exercise-guide-card" style="max-width: 500px; width: 92%; padding: 20px; max-height: 92vh; overflow-y: auto;">
+      <div class="card-title" style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h3 id="guideExTitle" style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: var(--nr-on-dark); margin: 0;">--</h3>
+          <span id="guideExSub" style="font-size: 12px; color: var(--text-muted);">--</span>
         </div>
-        <div class="form-group">
-          <label for="plateTargetWeightInput" class="form-label">Peso Total Objetivo (kg):</label>
-          <input type="number" id="plateTargetWeightInput" class="form-control" value="60" step="2.5" min="0">
+        <button id="btnCloseGuideModal" class="btn btn-secondary btn-sm"
+          style="border-radius: 50%; width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;"
+          aria-label="Cerrar guía visual">✕</button>
+      </div>
+
+      <!-- Canvas / SVG Animation Viewer -->
+      <div class="guide-player-container">
+        <div class="guide-canvas">
+          <img id="guideFrameImg" src="" alt="Demostración visual del ejercicio" />
+          <div class="guide-badge-overlay mono-num" id="guideFrameBadge">Cuadro 1/3</div>
         </div>
-        <div class="form-group">
-          <label for="plateBarWeightSelect" class="form-label">Peso de la Barra / Máquina:</label>
-          <select id="plateBarWeightSelect" class="form-control">
-            <option value="20">Barra Olímpica Estándar (20 kg)</option>
-            <option value="15">Barra Olímpica 15 kg</option>
-            <option value="10">Barra Z / Corta (10 kg)</option>
-            <option value="0">Sin Barra / Prensa (0 kg)</option>
-          </select>
+
+        <!-- Animation Controls -->
+        <div class="guide-controls">
+          <button id="btnGuidePrev" class="btn btn-secondary btn-sm" title="Cuadro anterior" aria-label="Cuadro anterior">◀</button>
+          <button id="btnGuideToggle" class="btn btn-primary btn-sm" style="min-width: 100px; font-weight: 700;">Pausa</button>
+          <button id="btnGuideNext" class="btn btn-secondary btn-sm" title="Cuadro siguiente" aria-label="Cuadro siguiente">▶</button>
+          <div class="guide-speed-pills" role="group" aria-label="Velocidad de animación">
+            <button type="button" class="btn-guide-speed mono-num" data-speed="900">0.5×</button>
+            <button type="button" class="btn-guide-speed mono-num active" data-speed="500">1×</button>
+            <button type="button" class="btn-guide-speed mono-num" data-speed="300">1.5×</button>
+          </div>
         </div>
-        <div id="plateCalcResultBox" style="background: rgba(0, 242, 254, 0.06); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 14px; text-align: center;">
+
+        <!-- Frame Dots -->
+        <div class="guide-frame-dots">
+          <span class="guide-dot active" data-frame="1"></span>
+          <span class="guide-dot" data-frame="2"></span>
+          <span class="guide-dot" data-frame="3"></span>
+        </div>
+      </div>
+
+      <!-- Mini Anatomical Muscle Map -->
+      <div id="guideMuscleMapMini" class="mini-muscle-map-box">
+        <!-- Populated via guide.js / muscle_map.js -->
+      </div>
+
+      <!-- Exercise Info Badges -->
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Músculos:</span>
+          <span id="guidePrimaryMuscle" class="badge badge-pectoral">--</span>
+          <span id="guideSecondaryMuscles" style="display: inline-flex; gap: 4px; flex-wrap: wrap;"></span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Equipamiento:</span>
+          <span id="guideEquipment" class="badge"
+            style="background: rgba(255,255,255,0.08); color: var(--text-main); border: 1px solid var(--border-color);">--</span>
+        </div>
+      </div>
+
+      <!-- Alternatives Section -->
+      <div id="guideAlternativesSection"
+        style="margin-top: 14px; background: rgba(0,0,0,0.2); padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+        <div style="font-size: 12px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+          <span>Ejercicios Alternativos Relacionados:</span>
+        </div>
+        <div id="guideAlternativesList" style="display: flex; flex-wrap: wrap; gap: 6px;">
           <!-- Populated via JS -->
         </div>
       </div>
-    </div>
 
-    <!-- =================================================================== -->
-    <!-- MODAL: Guía Visual Animada de Ejercicio -->
-    <!-- =================================================================== -->
-    <div id="exerciseGuideModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="guideExTitle">
-      <div class="modal-card card exercise-guide-card" style="max-width: 480px; width: 92%; padding: 20px;">
-        <div class="card-title"
-          style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 22px;" aria-hidden="true">👁️</span>
-            <div>
-              <h3 id="guideExTitle"
-                style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; color: #fff; margin: 0;">--
-              </h3>
-              <span id="guideExSub" style="font-size: 12px; color: var(--text-muted);">--</span>
-            </div>
-          </div>
-          <button id="btnCloseGuideModal" class="btn btn-secondary btn-sm"
-            style="border-radius: 50%; width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;"
-            aria-label="Cerrar guía visual">✕</button>
-        </div>
-
-        <!-- Canvas / SVG Animation Viewer -->
-        <div class="guide-player-container">
-          <div class="guide-canvas">
-            <img id="guideFrameImg" src="" alt="Demostración visual del ejercicio" />
-            <div class="guide-badge-overlay" id="guideFrameBadge">Cuadro 1/3</div>
-          </div>
-
-          <!-- Animation Controls -->
-          <div class="guide-controls">
-            <button id="btnGuidePrev" class="btn btn-secondary btn-sm" title="Cuadro anterior" aria-label="Cuadro anterior">⏮️</button>
-            <button id="btnGuideToggle" class="btn btn-primary btn-sm" style="min-width: 90px; font-weight: 700;">⏸
-              Pausa</button>
-            <button id="btnGuideNext" class="btn btn-secondary btn-sm" title="Cuadro siguiente" aria-label="Cuadro siguiente">⏭️</button>
-          </div>
-
-          <!-- Frame Dots -->
-          <div class="guide-frame-dots">
-            <span class="guide-dot active" data-frame="1"></span>
-            <span class="guide-dot" data-frame="2"></span>
-            <span class="guide-dot" data-frame="3"></span>
-          </div>
-        </div>
-
-        <!-- Exercise Info Badges -->
-        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 14px;">
-          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Músculos:</span>
-            <span id="guidePrimaryMuscle" class="badge badge-pectoral">--</span>
-            <span id="guideSecondaryMuscles" style="display: inline-flex; gap: 4px; flex-wrap: wrap;"></span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Equipamiento:</span>
-            <span id="guideEquipment" class="badge"
-              style="background: rgba(255,255,255,0.08); color: var(--text-main); border: 1px solid var(--border-color);">--</span>
-          </div>
-        </div>
-
-        <!-- Alternatives Section -->
-        <div id="guideAlternativesSection"
-          style="margin-top: 14px; background: rgba(0,0,0,0.2); padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
-          <div
-            style="font-size: 12px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
-            <span>🔄 Ejercicios Alternativos Relacionados:</span>
-          </div>
-          <div id="guideAlternativesList" style="display: flex; flex-wrap: wrap; gap: 6px;">
-            <!-- Populated via JS -->
-          </div>
-        </div>
-
-        <!-- Attribution Footer -->
-        <div
-          style="margin-top: 14px; font-size: 10px; color: var(--text-muted); text-align: center; border-top: 1px dashed var(--border-color); padding-top: 8px;">
-          🎨 Ilustraciones técnicas licenciadas bajo <a href="https://creativecommons.org/licenses/by-sa/4.0/"
-            target="_blank" rel="noopener noreferrer" style="color: var(--accent-blue); text-decoration: underline;">CC BY-SA 4.0</a> (Everkinetic
-          &amp; Bryl Lim).
-        </div>
+      <!-- Attribution Footer -->
+      <div
+        style="margin-top: 14px; font-size: 10px; color: var(--text-muted); text-align: center; border-top: 1px dashed var(--border-color); padding-top: 8px;">
+        Ilustraciones técnicas licenciadas bajo <a href="https://creativecommons.org/licenses/by-sa/4.0/"
+          target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> (Everkinetic &amp; Bryl Lim).
       </div>
     </div>
+  </div>
 
-    <!-- =================================================================== -->
-    <!-- MODAL: Celebración y Resumen Post-Entrenamiento -->
-    <!-- =================================================================== -->
-    <div id="workoutSummaryModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="workoutSummaryTitle">
-      <div class="modal-card card" style="max-width: 420px; width: 92%; text-align: center; border-color: var(--accent-green);">
-        <div style="font-size: 40px; margin-bottom: 4px;" aria-hidden="true">🏆</div>
-        <h3 id="workoutSummaryTitle" style="font-family: var(--font-heading); font-size: 21px; font-weight: 800; color: #fff; margin: 0;">¡Entrenamiento Completado!</h3>
-        <div id="workoutSummarySubtitle" style="font-size: 13px; color: var(--accent-cyan); font-weight: 700; margin-top: 4px;">Día 1</div>
+  <!-- MODAL: Celebración y Resumen Post-Entrenamiento -->
+  <div id="workoutSummaryModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="workoutSummaryTitle">
+    <div class="modal-card card" style="max-width: 420px; width: 92%; text-align: center; border-color: var(--accent-green);">
+      <h3 id="workoutSummaryTitle" style="font-family: var(--font-heading); font-size: 21px; font-weight: 800; color: var(--nr-on-dark); margin: 0;">Entrenamiento Completado</h3>
+      <div id="workoutSummarySubtitle" style="font-size: 13px; color: var(--accent-cyan); font-weight: 700; margin-top: 4px;">Día 1</div>
 
-        <div class="summary-stat-grid">
-          <div class="summary-stat-box">
-            <div id="summaryDurationVal" class="summary-stat-val">0m</div>
-            <div class="summary-stat-lbl">Duración</div>
-          </div>
-          <div class="summary-stat-box">
-            <div id="summarySetsVal" class="summary-stat-val">0</div>
-            <div class="summary-stat-lbl">Series</div>
-          </div>
-          <div class="summary-stat-box">
-            <div id="summaryVolumeVal" class="summary-stat-val">0 kg</div>
-            <div class="summary-stat-lbl">Volumen</div>
-          </div>
+      <div class="summary-stat-grid">
+        <div class="summary-stat-box">
+          <div id="summaryDurationVal" class="summary-stat-val">0m</div>
+          <div class="summary-stat-lbl">Duración</div>
         </div>
-
-        <div id="summaryPRsBox" class="hidden" style="background: rgba(255, 215, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.35); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 14px; text-align: left;">
-          <div style="font-size: 12px; font-weight: 800; color: #ffd700; margin-bottom: 6px;">🔥 Nuevos Récords Personales (PRs) Hoy:</div>
-          <div id="summaryPRsList" style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #fff;"></div>
+        <div class="summary-stat-box">
+          <div id="summarySetsVal" class="summary-stat-val">0</div>
+          <div class="summary-stat-lbl">Series Efectivas</div>
         </div>
-
-        <div style="display: flex; gap: 8px;">
-          <button type="button" id="btnShareWorkoutSummary" class="btn btn-secondary btn-sm" style="flex: 1;">📋 Copiar Resumen</button>
-          <button type="button" id="btnCloseWorkoutSummary" class="btn btn-primary btn-sm" style="flex: 1;">¡Excelente! 💪</button>
+        <div class="summary-stat-box">
+          <div id="summaryVolumeVal" class="summary-stat-val">0 kg</div>
+          <div class="summary-stat-lbl">Volumen</div>
         </div>
       </div>
-    </div>
 
-    <!-- =================================================================== -->
-    <!-- MODAL DE CONFIRMACIÓN NO BLOQUEANTE -->
-    <!-- =================================================================== -->
-    <div id="customConfirmModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
-      <div class="modal-card card" style="max-width: 380px; width: 90%; text-align: center;">
-        <h3 id="confirmModalTitle" style="font-family: var(--font-heading); font-size: 18px; color: #fff; margin-bottom: 8px;">Confirmar Acción</h3>
-        <p id="confirmModalMessage" style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px; line-height: 1.4;"></p>
-        <div style="display: flex; gap: 10px;">
-          <button id="btnConfirmCancel" class="btn btn-secondary btn-sm" style="flex: 1;">Cancelar</button>
-          <button id="btnConfirmAccept" class="btn btn-primary btn-sm" style="flex: 1;">Confirmar</button>
-        </div>
+      <div id="summaryPRsBox" class="hidden" style="background: rgba(255, 215, 0, 0.09); border: 1px solid rgba(255, 215, 0, 0.35); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 14px; text-align: left;">
+        <div style="font-size: 12px; font-weight: 800; color: #ffd700; margin-bottom: 6px;">Nuevos Récords Personales (PRs):</div>
+        <div id="summaryPRsList" style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--nr-on-dark);"></div>
+      </div>
+
+      <div id="summaryShareCardPreviewWrap" class="share-card-preview-wrap hidden">
+        <img id="summaryShareCardPreviewImg" src="" alt="Vista previa de tarjeta compartible KORVUS">
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" id="btnDownloadShareCard" class="btn btn-secondary btn-sm" style="flex: 1 1 110px; border-color: var(--accent-cyan); color: var(--accent-cyan);">Tarjeta PNG</button>
+        <button type="button" id="btnShareWorkoutSummary" class="btn btn-secondary btn-sm" style="flex: 1 1 100px;">Copiar Texto</button>
+        <button type="button" id="btnCloseWorkoutSummary" class="btn btn-primary btn-sm" style="flex: 1 1 100px;">Continuar</button>
       </div>
     </div>
+  </div>
 
-    <!-- =================================================================== -->
-    <!-- CONTENEDOR DE TOASTS NO BLOQUEANTES -->
-    <!-- =================================================================== -->
-    <div id="appToastContainer" class="toast-stack-container" role="status" aria-live="polite"></div>
-
-    <!-- =================================================================== -->
-    <!-- TOAST: Notificación de Nueva Versión Disponible (Auto PWA Update) -->
-    <!-- =================================================================== -->
-    <div id="pwaUpdateToast" class="hidden"
-      style="position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 9999; background: linear-gradient(135deg, #00f2fe, #4facfe); color: #000; padding: 12px 20px; border-radius: 30px; box-shadow: 0 8px 32px rgba(0, 242, 254, 0.4); display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 700;">
-      <span>🚀 Nueva versión de My Gym Tracker disponible</span>
-      <button id="btnReloadPWA" class="btn btn-sm"
-        style="background: #000; color: #fff; border: none; border-radius: 20px; padding: 4px 12px; font-weight: 700; cursor: pointer;">
-        Actualizar Ahora
-      </button>
+  <!-- MODAL DE CONFIRMACIÓN NO BLOQUEANTE -->
+  <div id="customConfirmModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card card" style="max-width: 380px; width: 90%; text-align: center;">
+      <h3 id="confirmModalTitle" style="font-family: var(--font-heading); font-size: 18px; color: var(--nr-on-dark); margin-bottom: 8px;">Confirmar Acción</h3>
+      <p id="confirmModalMessage" style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px; line-height: 1.4;"></p>
+      <div style="display: flex; gap: 10px;">
+        <button id="btnConfirmCancel" class="btn btn-secondary btn-sm" style="flex: 1;">Cancelar</button>
+        <button id="btnConfirmAccept" class="btn btn-primary btn-sm" style="flex: 1;">Confirmar</button>
+      </div>
     </div>
+  </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="js/exercises_data.js"></script>
-    <script src="js/analytics.js"></script>
-    <script src="js/app.js"></script>
-  </main>
+  <!-- CONTENEDOR DE TOASTS NO BLOQUEANTES -->
+  <div id="appToastContainer" class="toast-stack-container" role="status" aria-live="polite"></div>
+
+  <!-- TOAST: Notificación de Nueva Versión Disponible (Auto PWA Update) -->
+  <div id="pwaUpdateToast" class="hidden"
+    style="position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 9999; background: linear-gradient(135deg, #38BDF8, #2563EB); color: #F8FAFC; padding: 12px 20px; border-radius: 30px; box-shadow: 0 8px 32px rgba(37, 99, 235, 0.45); display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 700;">
+    <span>Nueva versión de KORVUS disponible</span>
+    <button id="btnReloadPWA" class="btn btn-sm"
+      style="background: #0B0F14; color: #F8FAFC; border: none; border-radius: 20px; padding: 4px 12px; font-weight: 700; cursor: pointer;">
+      Actualizar
+    </button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/muscle_map.js"></script>
+  <script src="js/exercises_data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/share_card.js"></script>
+  <script src="js/workout.js"></script>
+  <script src="js/routines.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/guide.js"></script>
+  <script src="js/app.js"></script>
 </body>
 
 </html>

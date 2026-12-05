@@ -1,10 +1,10 @@
 {
-  "name": "My Gym Tracker App",
-  "short_name": "GymTracker",
+  "name": "KORVUS — by NightRaven",
+  "short_name": "KORVUS",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#090d16",
-  "theme_color": "#090d16",
+  "background_color": "#0B0F14",
+  "theme_color": "#111827",
   "orientation": "portrait",
   "icons": [
     {

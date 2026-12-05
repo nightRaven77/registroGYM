@@ -47,23 +47,25 @@ BACKEND_GUIDE_MAPPING: Dict[str, Dict[str, Any]] = {
         ]
     },
     "p7": {
-        "guideSlug": "single-leg-romanian-deadlift",
+        "guideSlug": "deadlift",
         "alternatives": [
-            "single-leg-glute-bridge",
+            "romanian-deadlift",
+            "sumo-deadlift",
             "rack-pull"
         ]
     },
     "p8": {
-        "guideSlug": "side-lying-leg-raise",
+        "guideSlug": "hip-abduction-machine",
         "alternatives": [
-            "cossack-squat",
-            "skater-squat"
+            "banded-seated-hip-abduction",
+            "cable-standing-hip-abduction"
         ]
     },
     "p9": {
-        "guideSlug": "cossack-squat",
+        "guideSlug": "hip-adduction-machine",
         "alternatives": [
-            "side-lying-leg-raise"
+            "cable-standing-hip-adduction",
+            "cossack-squat"
         ]
     },
     "p10": {
@@ -80,10 +82,10 @@ BACKEND_GUIDE_MAPPING: Dict[str, Dict[str, Any]] = {
         ]
     },
     "p12": {
-        "guideSlug": "single-leg-glute-bridge",
+        "guideSlug": "cable-kickback",
         "alternatives": [
-            "cable-pull-through",
-            "glute-focused-back-extension"
+            "machine-glute-kickback",
+            "cable-pull-through"
         ]
     },
     "p13": {
@@ -93,27 +95,30 @@ BACKEND_GUIDE_MAPPING: Dict[str, Dict[str, Any]] = {
         ]
     },
     "p14": {
-        "guideSlug": "single-leg-glute-bridge",
+        "guideSlug": "barbell-glute-bridge",
         "alternatives": [
-            "cable-pull-through"
+            "hip-thrust",
+            "single-leg-glute-bridge"
         ]
     },
     "p15": {
-        "guideSlug": "wall-handstand-push-up",
+        "guideSlug": "wall-sit",
         "alternatives": [
-            "bodyweight-squat"
+            "bodyweight-squat",
+            "squat"
         ]
     },
     "p16": {
-        "guideSlug": "single-leg-romanian-deadlift",
+        "guideSlug": "romanian-deadlift",
         "alternatives": [
-            "rack-pull",
-            "cable-pull-through"
+            "dumbbell-romanian-deadlift",
+            "single-leg-romanian-deadlift"
         ]
     },
     "p17": {
-        "guideSlug": "single-leg-glute-bridge",
+        "guideSlug": "machine-glute-kickback",
         "alternatives": [
+            "cable-kickback",
             "glute-focused-back-extension"
         ]
     },
