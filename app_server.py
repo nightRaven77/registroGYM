@@ -29,9 +29,10 @@ HAS_SUPABASE = False
 get_db = None
 
 try:
-    from backend.database import engine, Base, SessionLocal, get_db as _get_db
+    from backend.database import engine, Base, SessionLocal, get_db as _get_db, run_schema_migrations
     from backend.models import UserModel, PushSubscriptionModel
     Base.metadata.create_all(bind=engine)
+    run_schema_migrations(engine)
     HAS_SUPABASE = True
     get_db = _get_db
     print("✅ Tablas de SQLAlchemy / Supabase inicializadas correctamente.")

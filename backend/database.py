@@ -1,7 +1,7 @@
 import os
 import re
 import urllib.parse
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import sessionmaker, declarative_base
 
 # Fetch database URL from environment variable (Supabase/Railway PostgreSQL or fallback to SQLite)
@@ -65,6 +65,31 @@ else:
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
+
+
+def run_schema_migrations(target_engine) -> None:
+    """Apply safe, idempotent schema migrations to existing v2 databases (PostgreSQL / SQLite)."""
+    inspector = inspect(target_engine)
+    tables = set(inspector.get_table_names())
+    dialect = target_engine.dialect.name
+
+    with target_engine.begin() as conn:
+        if "profile_data" in tables:
+            cols = {col["name"] for col in inspector.get_columns("profile_data")}
+            if "exercise_notes_json" not in cols:
+                conn.execute(text("ALTER TABLE profile_data ADD COLUMN exercise_notes_json TEXT"))
+            if "updated_at" not in cols:
+                if dialect == "postgresql":
+                    conn.execute(text("ALTER TABLE profile_data ADD COLUMN updated_at TIMESTAMPTZ DEFAULT NOW()"))
+                else:
+                    conn.execute(text("ALTER TABLE profile_data ADD COLUMN updated_at TIMESTAMP"))
+
+        if dialect == "postgresql" and "exercises" in tables:
+            ex_cols = {col["name"]: col for col in inspector.get_columns("exercises")}
+            img_col = ex_cols.get("image_url")
+            if img_col is not None and "VARCHAR" in str(img_col.get("type", "")).upper():
+                conn.execute(text("ALTER TABLE exercises ALTER COLUMN image_url TYPE TEXT"))
+
 
 def get_db():
     db = SessionLocal()

@@ -567,3 +567,39 @@ def test_delete_account_removes_all_user_data():
     fresh_state = client.get(f"/api/state/{new_id}", headers=new_headers).json()
     assert fresh_state["routines"] in (None, [])
     assert fresh_state["workoutHistory"] == []
+
+
+def test_run_schema_migrations_adds_missing_exercise_notes_column(tmp_path):
+    from sqlalchemy import create_engine, inspect, text
+    from backend.database import run_schema_migrations
+
+    legacy_db = tmp_path / "legacy_v2.db"
+    legacy_engine = create_engine(
+        f"sqlite:///{legacy_db}",
+        connect_args={"check_same_thread": False},
+    )
+    try:
+        with legacy_engine.begin() as conn:
+            conn.execute(
+                text(
+                    """
+                    CREATE TABLE profile_data (
+                        profile_id VARCHAR PRIMARY KEY,
+                        routines_json TEXT,
+                        weights_json TEXT,
+                        history_json TEXT,
+                        active_session_json TEXT
+                    )
+                    """
+                )
+            )
+
+        # Run twice to confirm idempotency
+        run_schema_migrations(legacy_engine)
+        run_schema_migrations(legacy_engine)
+
+        migrated_cols = {c["name"] for c in inspect(legacy_engine).get_columns("profile_data")}
+        assert "exercise_notes_json" in migrated_cols
+        assert "updated_at" in migrated_cols
+    finally:
+        legacy_engine.dispose()
